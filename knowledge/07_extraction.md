@@ -2,6 +2,9 @@
 
 Covers `02.FOMD/03.extraction/`. Counts: `01_status.md`.
 
+**What to type in each cell, the rulings from the Teams channel, the common mistakes, the drop-down lists and
+a checklist for the checker are in `07a_extraction_guide.md`.** This file describes the stage and its folders.
+
 ## Why this exists
 
 Most studies in the pool need no manual work: their source synthesis already extracted everything, so they
@@ -75,17 +78,20 @@ column plus `Y` and `SE`), so it needs interpreting against the paper, not readi
 
 ## When a paper needs a term that doesn't exist
 
-Use **`New term request .xlsx`** — 15 sheets, one per vocabulary, each ending in `Accepted` / `Reviewer` /
-`Notes` for the ontology maintainer (**Lolita**) to sign off. Record the `study_id` that needs it. **Never
+Use **`New term request .xlsx`** — one sheet per vocabulary (a `Land structures` sheet has been added), each
+ending in `Accepted` / `Reviewer` / `Notes` for the ontology maintainer (**Lolita**) to sign off. Which tab
+to use for a new crop, tree or variety: `07a_extraction_guide.md` §4.8. Record the `study_id` that needs it. **Never
 edit the ontology**, and never invent a value in the data sheet hoping it will be tidied later.
 → `06_ontologies.md`
 
 ## Per-outcome extraction rules
 
 `05_FOMD_extraction_criteria.xlsx` holds the decision rules extractors follow — how to handle
-aggregated-versus-per-year values (biodiversity and economic outcomes: prefer aggregated; **yield: record
-each year separately**), that intercropping systems should prioritise **LER**, one row per location per
-outcome, and coordinate conversion. Several rules are explicitly inherited from the source reviews ("use the
+aggregated-versus-per-year values (biodiversity: the aggregate if given, otherwise **the last year only**;
+economic: the aggregate if given, otherwise **every year**; **yield: every year, never the aggregate**), that
+intercropping systems should prioritise **LER**, one row per location per outcome, and coordinate conversion.
+The file is short: later rulings (soil moisture, weeds, the two LER rules) were given in Teams and are
+gathered in `07a_extraction_guide.md` §5. Several rules are explicitly inherited from the source reviews ("use the
 same rules as Jones and Sanchez et al." for biodiversity, "as Paut et al." for LER, "as Sanchez et al. 2022"
 for financial outcomes) so that recycled and hand-extracted data stay comparable.
 
@@ -103,4 +109,6 @@ you to normalise. Report them if they matter; don't touch them.
 
 `how_to_use_extration_file.pptx` at the Hub root (large) walks through filling a workbook, and
 `02.FOMD/Training Sessions Summary.docx` summarises the sessions run. Point new extractors there rather than
-re-explaining the workbook in prose.
+re-explaining the workbook in prose. Both are partly out of date (the slides name the V2 file; the summary
+was last saved 2 Sep 2026 and still describes separate crop and tree sections) — `07a_extraction_guide.md`
+carries the rulings made since.

@@ -76,6 +76,7 @@ Full detail and the reasoning: `09_conventions.md` §13.
 | `05_data_schemas.md` | you're working with the `06_`/`09_`/`10_` tables or the data template |
 | `06_ontologies.md` | a controlled vocabulary is involved, or a term is missing |
 | `07_extraction.md` | you're doing or supporting manual extraction from PDFs |
+| `07a_extraction_guide.md` | you're filling or checking a workbook, or building an AI extractor: the rules cell by cell, the team's rulings, common mistakes, the drop-down lists, open questions |
 | `08_effect_sizes_and_analysis.md` | effect sizes, meta-analysis code, or the analysis layer |
 | `control_treatment_scoring.md` | how control vs treatment is defined for the agroecology-gradient question (draft, Andrea to ratify) |
 | `09_conventions.md` | you're writing or running R here |

@@ -14,8 +14,8 @@ list.files(path.metadata.effectsize)
 #==========================================================
 # Read functions
 #==========================================================
+source(file.path(path.metadata.effectsize, "fomd_fun/fun_ler_control_sets.R"))
 source(file.path(path.metadata.effectsize, "fomd_fun/fun_pairing_CT.R"))
-
 #==========================================================
 # Read datasets
 #==========================================================
@@ -25,7 +25,9 @@ metadata<-"MD_Jones_21_A glo_Sc" #Jones et al. 2021. A global database of divers
 
 #---09_FOMD_clean
 fomd09.clean <- read_csv(
-  file.path(path.metadata.effectsize, "01.fomd09_clean", paste0("fomd09_clean_", metadata, ".csv")),
+  file.path(path.metadata.effectsize, "01.fomd09_clean",
+            paste0("fomd09_clean_", metadata, ".csv")),
+  guess_max = Inf,
   show_col_types = FALSE)
 
 #==========================================================
@@ -130,14 +132,19 @@ x<-paired_yield_system%>%
 #--- Pairing yield partial ler function -----
 #-------------------------------------------------------------------------------------
 paired_yield_pler<-fun_pair_yield_partial_ler(fomd09.clean)
+sort(unique(paired_yield_pler$study_id))
+
+check_ler_groups(paired_yield_pler)   # must be empty; a new study here needs a row in ler_control_sets
 
 sort(unique(paired_yield_pler$ler_comparison_id))
 names(paired_yield_pler)
 y<-paired_yield_pler%>%
-  filter(study_id=="JA_Gitar_20_Revis_Fi"
+  filter(study_id%in%c("JA_Gitar_20_Revis_Fi",
+                       "JA_Dua, _17_Effec_LR"
+                       
          #,
          #out_subindicator=="Crop Yield"
-  )%>%
+  ))%>%
   select(      study_id,
                out_subindicator,
                C_out_value_metric,
@@ -169,14 +176,13 @@ y<-paired_yield_pler%>%
 #--- Yield to call partial and total ler function -----
 #-------------------------------------------------------------------------------------
 paired_yield_ler<-fun_pair_yield_total_ler(fomd09.clean)
-names()
+
 sort(unique(paired_yield_ler$ler_comparison_id))
 
-# studies providing partial and total ler
-
-JA_Phiri_24_Compa_Ag
-JA_Kidan_17_Maize_Op
-JA_Banti_15_Deter_Ho #no se que paso con este articulo
+## studies providing partial and total ler
+#JA_Phiri_24_Compa_Ag
+#JA_Kidan_17_Maize_Op
+#JA_Banti_15_Deter_Ho #no se que paso con este articulo
 
 #==========================================================
 # Code for checking if all specified pairings were done
@@ -238,7 +244,8 @@ spec <- pairing_spec_cols %>% filter(subpillar != "Biodiversity",branch == "cont
 spec
 # every Control row's own match key, before joining
 expected <- fomd09.clean %>%
-  filter(grepl("C", practice_id), out_subpillar %in% c("Economics","Efficiency","Physical")) %>%
+  filter(grepl("C", practice_id), 
+         out_subpillar %in% c("Carbon Stocks","Economics","Efficiency","Physical","Social")) %>%
   split_ct()
 
 expected$comparison_id <- build_dispatch_id(
@@ -304,13 +311,13 @@ nrow(missing_yield_focal)   # how many never found their Treatment
 missing_yield_focal
 
 rows <- fomd09_focal %>%
-  filter(study_id == "JA_Reda _05_Relay_Jo", 
-         out_subindicator == "Biomass Yield",
-         practice_id %in% c("C1", "T1")) %>%
+  filter(study_id == "JA_Verma_23_Asses_In", 
+         out_subindicator == "Crop Residue Yield",
+         practice_id %in% c("C3","T3")) %>%
   select(practice_id, all_of(id_cols))
 
-c <- rows %>% filter(practice_id == "C1") %>% select(-practice_id) %>% slice(1) %>% unlist()
-t <- rows %>% filter(practice_id == "T1") %>% select(-practice_id) %>% slice(1) %>% unlist()
+c <- rows %>% filter(practice_id == "C3") %>% select(-practice_id) %>% slice(1) %>% unlist()
+t <- rows %>% filter(practice_id == "T3") %>% select(-practice_id) %>% slice(1) %>% unlist()
 
 tibble(column = names(c), C = c, T = t) %>%
   filter(C != T | is.na(C) != is.na(T))
@@ -385,11 +392,11 @@ nrow(missing_yield_pler)
 missing_yield_pler
 
 rows <- exploded_all %>%
-  filter(study_id == "JA_Gitar_20_Revis_Fi", practice_id %in% c("C1","T1")) %>%
+  filter(study_id == "JA_Bhard_23_Studi_LR", practice_id %in% c("C3","T12")) %>%
   select(practice_id, out_comparison_treatment, all_of(id_cols)) %>%
   print(width = Inf)
-c <- rows %>% filter(practice_id == "C1") %>% select(-practice_id) %>% slice(1) %>% unlist()
-t <- rows %>% filter(practice_id == "T1") %>% select(-practice_id) %>% slice(1) %>% unlist()
+c <- rows %>% filter(practice_id == "C3") %>% select(-practice_id) %>% slice(1) %>% unlist()
+t <- rows %>% filter(practice_id == "T12") %>% select(-practice_id) %>% slice(1) %>% unlist()
 
 tibble(column = names(c), C = c, T = t) %>%
   filter(C != T | is.na(C) != is.na(T))
@@ -397,6 +404,7 @@ tibble(column = names(c), C = c, T = t) %>%
 #==========================================================
 # Check for missing columns
 #==========================================================
+fomd10.cols
 list(
   only_in_pairing_outputs = setdiff(names(paired_bio_context), fomd10.cols),   # produced by a branch, but not in the 10_ schema — will get silently dropped by select(any_of(fomd10.cols))
   only_in_fomd10_schema   = setdiff(fomd10.cols, names(paired_bio_context))    # expected by the schema, but no branch currently produces it — will end up entirely missing/empty in the final output
@@ -434,7 +442,6 @@ col_presence <- tibble::tibble(
   dplyr::filter(!(in_context & in_focal & in_pler))  # keep only columns NOT common to all three
 
 
-
 #==========================================================
 #--- Checking: any row from this source missing in fomd10.formated? -----------------
 #==========================================================
@@ -454,7 +461,7 @@ all_paired <- dplyr::bind_rows(
 # output - either as the Control side (C_practice_id) or the Treatment side (T_practice_id)
 # of some comparison. This catches rows that fell through every branch, not just one.
 raw_ids <- fomd09.clean %>%
-  dplyr::filter(out_subpillar %in% c("Biodiversity","Economics","Efficiency","Physical","Yield")) %>%
+  #dplyr::filter(out_subpillar %in% c("Biodiversity","Economics","Efficiency","Physical","Yield")) %>%
   dplyr::distinct(study_id, practice_id, out_subindicator)
 
 found_c <- all_paired %>% dplyr::distinct(study_id, practice_id = C_practice_id, out_subindicator)
@@ -483,7 +490,7 @@ fomd10.formated <- dplyr::bind_rows(
   select(any_of(fomd10.cols))
 
 skim(fomd10.formated)
-
+sort(unique(fomd10.formated$out_domain))
 #==========================================================
 # Write fomd10.formated
 #==========================================================
