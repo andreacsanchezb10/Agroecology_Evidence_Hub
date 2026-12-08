@@ -576,6 +576,7 @@ sort(unique(md.era.short.clean$T_system_type))
 #----------------------------------------------
 #---commodity_crop_tree ----
 #----------------------------------------------
+
 # --- Rename crop_tree columns
 names(md.era.short.clean) <- gsub("^C_plant_", "C_crop_tree_", names(md.era.short.clean))
 names(md.era.short.clean) <- gsub("^T_plant_", "T_crop_tree_", names(md.era.short.clean))
@@ -1060,12 +1061,6 @@ md.era.short.clean <- apply_replace_in_cols(
                               "C_varietal_animal_type","T_varietal_animal_type"),
   pattern = "Unspecified",replacement =  "Unspecified Breed")
 
-md.era.short.clean <- apply_replace_in_cols(
-  md.era.short.clean,
-  cols = c("C_varietal_animal_subpractice", "T_varietal_animal_subpractice"),
-  pattern = "Unspecified",
-  replacement = "Unspecified Breed")
-
 # Quick checks ----
 md.era.short.clean %>%
   select(study_id, effect_size_id, 
@@ -1194,11 +1189,6 @@ sort(unique(md.era.short.clean$T_planting_date_end))
 #----------------------------------------------
 #---intercropping_practice----
 #----------------------------------------------
-md.era.short.clean <- apply_replace_in_cols(
-  md.era.short.clean,
-  cols = c("C_intercrop_subpractice", "T_intercrop_subpractice"),
-  pattern = "&",replacement = "and") # Apply "&" -> "and" substitution
-
 md.era.short.clean<-md.era.short.clean%>%
   mutate(T_intercrop_subpractice=case_when(
     study_id=="CJ0050"&T_intercrop_subpractice=="Intercrop (N fixing and Non N fixing)"~"Push pull",
@@ -1324,7 +1314,7 @@ md.era.short.clean <-md.era.short.clean%>%
   
   mutate(C_intercrop_subpractice=case_when(
     study_id=="LM0264"&C_crop_tree_diversity=="Maize"& T_crop_tree_diversity=="Gliricidia sepium-Maize"~"",
-    study_id%in%c("HK0261","NN0241",,"NN0247")&
+    study_id%in%c("HK0261","NN0241","NN0247")&
       C_crop_tree_diversity=="Maize"& T_crop_tree_diversity=="Maize-Gliricidia sepium"~"",
     
     study_id%in%c("HK0261","NN0247")&C_crop_tree_diversity=="Maize-Gliricidia sepium"& T_crop_tree_diversity=="Maize-Gliricidia sepium"~"",
@@ -1448,28 +1438,6 @@ md.era.short.clean <- apply_replace_in_cols(
            "C_fert_inorganicP2O5", "T_fert_inorganicP2O5"),
   pattern = ".. ",replacement = "..") 
 
-
-# Apply "NA..NA..NA.." -> "NA..NA..NA..NA" substitution
-md.era.short.clean <- apply_replace_in_cols(
-  md.era.short.clean,
-  cols = c("C_fert_inorganicN", "T_fert_inorganicN",
-           "C_fert_inorganicP", "T_fert_inorganicP",
-           "C_fert_inorganicK", "T_fert_inorganicK",
-           "C_fert_inorganicK2O", "T_fert_inorganicK2O",
-           "C_fert_inorganicP2O5", "T_fert_inorganicP2O5"),
-  pattern = "NA..NA..NA..",replacement = "NA..NA..NA..NA") 
-
-
-md.era.short.clean <- apply_replace_in_cols(
-  md.era.short.clean,
-  cols = c("C_fert_inorganicN", "T_fert_inorganicN",
-           "C_fert_inorganicP", "T_fert_inorganicP",
-           "C_fert_inorganicK", "T_fert_inorganicK",
-           "C_fert_inorganicK2O", "T_fert_inorganicK2O",
-           "C_fert_inorganicP2O5", "T_fert_inorganicP2O5"),
-  pattern = "NA..NA..NA..",replacement = "NA..NA..NA..NA") 
-
- 
 # Apply "999999" -> "" substitution
 md.era.short.clean <- apply_replace_in_cols(
   md.era.short.clean,
@@ -2188,13 +2156,6 @@ md.era.short.clean <- apply_replace_in_cols(
   cols = c("C_ph_subpractice", "T_ph_subpractice"),
   pattern = "...",replacement = "..") 
 
-# Apply "..." -> ".." 
-md.era.short.clean <- apply_replace_in_cols(
-  md.era.short.clean,
-  cols = c("C_ph_subpractice", "T_ph_subpractice"),
-  pattern = "Liming or Ca Addition",replacement = "Liming or Calcium Addition") 
-
-
 # Merge ph_material_amount(ph_material_unit) into ph_material_amount_unit
 md.era.short.clean <- md.era.short.clean%>%
   mutate(C_ph_material_amount_unit1= combine_amount_unit(amount = C_ph_material_amount, unit   = C_ph_material_unit),
@@ -2275,11 +2236,6 @@ md.era.short.clean <- apply_replace_in_cols(
   md.era.short.clean,
   cols = c("C_irrig_subpractice", "T_irrig_subpractice"),
   pattern = "Supplemental Irrigation Irrigation",replacement = "Supplemental Irrigation") 
-
-md.era.short.clean <- apply_replace_in_cols(
-  md.era.short.clean,
-  cols = c("C_irrig_subpractice", "T_irrig_subpractice"),
-  pattern = "APRI",replacement = "Alternate Partial Rootzone Irrigation") 
 
 md.era.short.clean <- apply_replace_in_cols(
   md.era.short.clean,
@@ -2382,11 +2338,7 @@ sort(unique(md.era.short.clean$T_irrig_water_type))
 #----------------------------------------------
 #---water_harvesting_practice----
 #----------------------------------------------
-md.era.short.clean <- apply_replace_in_cols(
-  md.era.short.clean,
-  cols = c("C_watharv_subpractice", "T_watharv_subpractice"),
-  pattern = "; ",replacement = "..") 
-
+sort(unique(md.era.short.clean$T_watharv_subpractice))
 md.era.short.clean <- apply_replace_in_cols(
   md.era.short.clean,
   cols = c("C_watharv_subpractice", "T_watharv_subpractice"),
@@ -2395,7 +2347,7 @@ md.era.short.clean <- apply_replace_in_cols(
 md.era.short.clean <- md.era.short.clean%>%
   mutate(C_watharv_subpractice=case_when(
     study_id== "JO0188"& C_watharv_subpractice=="No Water Harvesting"~"Ridge & Furrow",
-    TRUE~T_watharv_subpractice))%>%
+    TRUE~C_watharv_subpractice))%>%
 
   mutate(T_watharv_subpractice=case_when(
            study_id== "EO0043"&T_watharv_subpractice=="Bunds..Other Water Harvesting Practice"~"Bunds..Grass Strips",
@@ -2553,7 +2505,7 @@ md.era.short.clean <- md.era.short.clean %>%
   mutate(bio_func_group = case_when(
     grepl("Social Wasp", C_product, fixed = TRUE) ~ "Social Wasp",
     C_product=="Omnivorous and carnivorous nematodes"~ "Omnivorous..Carnivorous",
-    C_product=="Pratylenchus thornei"~"Plant-parasitic",
+    C_product=="Paratylenchus thornei"~"Plant-parasitic",
     C_product=="non parasitic nematodes"~"Non-parasitic nematodes",
     C_product=="parasitic nematodes"~"Parasitic nematodes",
     
@@ -2833,10 +2785,20 @@ for (pat in names(replacements)) {
   )
 }
 
-#md.era.short.clean<-md.era.short.clean %>%
-#mutate(
-# T_product=case_when(
-      #study_id=="CJ0186"&T_product=="Pepper Seed"~"Pepper Fruit",
+sort(unique(md.era.short.clean$C_crop_tree_diversity[md.era.short.clean$study_id=="CJ0151"]))
+sort(unique(md.era.short.clean$T_crop_tree_diversity[md.era.short.clean$study_id=="CJ0151"]))
+sort(unique(md.era.short.clean$C_crop_tree_variety[md.era.short.clean$study_id=="CJ0151"]))
+sort(unique(md.era.short.clean$T_product[md.era.short.clean$study_id=="CJ0151"]))
+sort(unique(md.era.short.clean$C_product[md.era.short.clean$study_id=="CJ0151"]))
+
+md.era.short.clean<-md.era.short.clean %>%
+mutate(
+ T_product=case_when(
+   study_id=="CJ0151" & T_product=="Chili & Hot Peppers"&out_subindicator=="Crop Yield"&
+     out_subindicator_unit=="Mg/ha"~"Chili Fresh Fruit",
+   study_id=="CJ0151" & T_product=="Chili & Hot Peppers"&out_subindicator=="Crop Yield"&
+     out_subindicator_unit=="Mg DM/ha"~"Chili Dry",
+      
       #study_id=="CJ0190"&T_product=="Pepper Seed"~"Pepper Fruit",
       
       #study_id=="JS0204"&T_product=="Pepper Fruit" ~"Black Pepper Fruit",
@@ -2845,17 +2807,22 @@ for (pat in names(replacements)) {
       #study_id=="JS0204"&T_product=="Pepper..Grevillea robusta" ~"Black Pepper..Grevillea robusta",
       #study_id=="JS0204"&T_product=="Pepper..Grevillea robusta..Cardamom" ~"Black Pepper..Grevillea robusta..Cardamom",
       
-#   TRUE~T_product
-#  ),
-# C_product=case_when(
+   TRUE~T_product
+  ),
+ C_product=case_when(
+   study_id=="CJ0151" & C_product=="Chili & Hot Peppers"&out_subindicator=="Crop Yield"&
+     out_subindicator_unit=="Mg/ha"~"Chili Fresh Fruit",
+   study_id=="CJ0151" & C_product=="Chili & Hot Peppers"&out_subindicator=="Crop Yield"&
+     out_subindicator_unit=="Mg DM/ha"~"Chili Dry",
+   
 #   study_id=="CJ0186"&C_product=="Pepper Seed"~"Pepper Fruit",
 #   study_id=="CJ0190"&C_product=="Pepper Seed"~"Pepper Fruit",
       
 #    study_id=="JS0204"&C_product=="Pepper Fruit" ~"Black Pepper Fruit",
       
-#   TRUE~C_product
-#  )
-# )
+   TRUE~C_product
+  )
+ )
 
 # Quick checks ----
 md.era.short.clean %>%
@@ -3082,6 +3049,7 @@ md.era.short.clean$T_out_value_metric <- gsub("mean", "Mean", md.era.short.clean
 
 #There are rows with   C_out_var_metric==SE (Standard Error) & C_out_var_value<0
 #That is not possible, code to convert SE to positive values
+#I checked the studies one by one to be sure the values should be possitive
 md.era.short.clean<-md.era.short.clean %>%
   mutate(C_out_var_value = if_else(C_out_var_metric == "SE (Standard Error)" & C_out_var_value < 0,
                                    C_out_var_value * -1,
@@ -3089,15 +3057,32 @@ md.era.short.clean<-md.era.short.clean %>%
          T_out_var_value = if_else(T_out_var_metric == "SE (Standard Error)" & T_out_var_value < 0,
                                    T_out_var_value * -1,
                                    T_out_var_value) )%>%
+  mutate(out_year=case_when(
+    study_id=="NN0489"&out_subindicator=="Crop Yield"&T_out_value ==12.7~"2016",
+    study_id=="NN0489"&out_subindicator=="Crop Yield"&T_out_value ==13.8~"2017",
+    TRUE~out_year
+  )
+)%>%
   mutate(T_out_value=case_when(
     study_id=="HK0007"&out_subindicator=="Animal Mortality"&is.na(T_out_value)~0,
+    study_id=="NN0489"&out_subindicator=="Crop Yield"&T_out_value %in%c(12.7,13.8)~T_out_var_value,
     TRUE~T_out_value))%>%
+  
   mutate(T_out_var_metric=case_when(
     study_id=="HK0007"&out_subindicator=="Animal Mortality"&T_out_var_metric==""~"Unspecified",
     TRUE~T_out_var_metric))%>%
   mutate(T_out_var_value=case_when(
     study_id=="HK0007"&out_subindicator=="Animal Mortality"&is.na(T_out_var_value)~0,
-    TRUE~T_out_var_value))
+    study_id=="NN0489"&out_subindicator=="Crop Yield"&out_year =="2016"~12.7,
+    study_id=="NN0489"&out_subindicator=="Crop Yield"&out_year =="2017"~13.8,
+    TRUE~T_out_var_value))%>%
+  mutate(C_out_value=case_when(
+    study_id=="NN0489"&out_subindicator=="Crop Yield"&C_out_value %in%c(12.7,13.8)~C_out_var_value,
+    TRUE~C_out_value))%>%
+  mutate(C_out_var_value=case_when(
+    study_id=="NN0489"&out_subindicator=="Crop Yield"&out_year =="2016"~12.7,
+    study_id=="NN0489"&out_subindicator=="Crop Yield"&out_year =="2017"~13.8,
+    TRUE~C_out_var_value))
 
 #study_id=="AC0065","AC0172" has two rows with empty T_out_value
 #I checked the paper, and those rows should be remove

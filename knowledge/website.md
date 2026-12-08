@@ -111,8 +111,12 @@ collected properly rather than mailed, that needs a service and a decision.
 
 | Item | Whose call |
 |---|---|
+| **Content review of December 2026, still to supply:** funder name; AE-Hub citation and DOI; team ORCIDs, institutions and CRediT roles, and whether Peter and Namita are listed; licence of the Jones and Paut datasets (references in `website/sources.csv` were written from memory and need checking); template and ontology files to publish | Andrea / Lolita / Sarah |
+| The AI-model sentence in Methodology step two (review comment AS41) is left out until Lolita confirms it | Lolita |
+| Practice definitions on hover (AS55): the ontology's `01_practices` sheet has a description for 1 practice of 170, so there is nothing to show yet | Lolita (workbook) |
+| Summary sentence names the best and worst cell among those with at least 5 comparisons (`MIN_K`); "measured on" for non-biodiversity outcomes is inferred from the crops both arms share; the text says lnRR or SMD is used while the site computes lnRR only | Andrea |
+| Spanish, French and Portuguese: switched off until the English is agreed, then translate | Andrea / team |
 | Spanish and French reviewed by a native speaker **and** an agronomist — currently unreviewed | Andrea / team |
-| Photograph rights: most hero images have no cleared licence recorded | Lolita |
 | The repository sits on a personal GitHub account, not an institutional one | Lolita / Sarah |
 | The list of conventional terms that orients each comparison, and leaving out pairs with no agroecological side | Andrea |
 | The good direction per outcome: four blank `Sign` cells in `01_outcomes`, and Abundance, whose direction depends on the organism and so cannot sit in a per-sub-indicator column; both live in `build.py` until the workbook has them | Lolita (workbook), Andrea (method) |

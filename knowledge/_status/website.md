@@ -12,6 +12,53 @@ links with a menu row of their own below 1100 px — before `bb19879` the menu h
 and could not be seen at all).
 Context and the rules behind these figures: `../website.md`.
 
+## State after the content review, built 2026-12-04 (supersedes the counts further down)
+
+The site was rebuilt from the clean sources re-exported on 27 Nov 2026, with the structure and wording of
+the team's content review. Everything below this section describes the October build and is kept as history.
+
+| | Jones | Paut | Total |
+|---|---|---|---|
+| Rows read | 1,332 | 2,289 | 3,621 |
+| **Published** | **1,159** | **2,150** | **3,309** |
+| Swapped by the build | 0 | 0 | 0 (the sources now arrive oriented) |
+| Set aside, lateral (fertiliser vs none) | 62 | 8 | 70 |
+| Set aside, no agroecological practice (habitat pairs) | 92 | 0 | 92 |
+| Unusable (no coordinates, no positive comparator mean, no contrast) | 19 | 131 | 150 |
+
+- **72 primary studies** (27 Jones, 45 Paut), **14 countries**; `data.js` 4.4 MB.
+- Comparator: 3,029 conventional practice, 280 natural or semi-natural habitat. The third type, "another
+  agroecological practice", no longer occurs: the 36 agroforestry pairs carry "Monoculture" in their detail.
+- No direction (grey, outside the summary): 98, all Abundance with no organism named. Carbon Stocks and
+  Protein yield now have a Sign in the ontology (`outcome_signs.csv` refreshed 4 Dec: 168 sub-indicators,
+  117 p, 41 n, 10 blank).
+- Domains: Agronomic 1,289 · Economic 869 · Environmental 1,135 · Social 16 (Labour 2, Nutrition 14).
+- Practices: Intercropping 2,041 · Agroforestry 982 · Natural Fallow 104 · Improved Fallow 100 ·
+  Soil conservation 25 · Reduced Tillage 24 · Organic Fertilizer 18 · Crop rotation 9 · Organic certified 6.
+- Not published: ERA (as before) and **Sanchez 2022** (`MA_Sanch_22_Finan_Ec`, 89 rows: no `out_domain` /
+  `out_subdomain` yet).
+- Table: 26 columns; download: 46 columns.
+- Languages: English only until the new text is agreed (es/fr old text kept unused in `i18n.js`; pt to add).
+- **Verified 2026-12-04** in Chrome, locally: 84 of 84 checks (`verify2.js`, session scratchpad): menu and
+  pages, stacked layout, sticky filters and data card, the five filter trees with parent ticks, chips, Back,
+  heatmap rows/columns/legend/k/hatched empty cells, 26 headings with hover text, both downloads row for row,
+  Methodology column table and anchors, Contributors tables and search, the form's email, 1024 and 390 px,
+  no console error, nothing loaded from another server.
+
+### Speed of the Explore page, measured 2026-12-04 (3,309 comparisons, Chrome, 1400 px, local)
+
+| | Before (`fe98cfc`) | After (`07a84fa`) |
+|---|---|---|
+| Elements in the page | 99,672 | 4,948 |
+| Load to first table row | 7.3 s | 0.9 s |
+| Filter click to next paint | 2.0 s | 0.14 s |
+| Clear filters to next paint | 4.7 s | 0.18 s |
+| JS heap | 42 MB | 30 MB |
+
+The cost was drawing, not data: 86,000 table cells and 3,309 SVG points. The table now holds only the rows
+in view (fixed row height 27 px, fixed column widths, two spacer rows) and still scrolls through every row;
+the map draws on canvas with the points in their own pane. Checks: 86 of 86, locally and live.
+
 ## Published now
 
 **1,832 comparisons / 12 countries** (1,860 until `e2fb07f`, which set aside 28 habitat pairs), from two of
