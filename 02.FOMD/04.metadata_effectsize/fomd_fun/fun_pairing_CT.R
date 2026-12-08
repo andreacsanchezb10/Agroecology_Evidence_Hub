@@ -47,6 +47,7 @@ pairing_base_cols <- c(
   "bio_func_group","bio_ground_ref" ,
   #--- outcome
   "out_subindicator", "out_indicator","out_subpillar" , "out_pillar",
+  "out_domain","out_subdomain",
   "out_soil_depth_l","out_soil_depth_u",
   "out_npv_discount_rate",	"out_npv_econ_period",
   "out_wg_start", "out_wg_start_unit","out_wg_days",
@@ -72,6 +73,17 @@ pairing_spec_cols <- tribble(
     #---outcome----
     "out_subindicator_unit"
     )),
+  
+  #--------------------------------------
+  #--- out_subpillar =="Carbon Stocks"----
+  #--------------------------------------
+  "Carbon Stocks", "context",      list(c(
+    #--- location
+    "site_type","site_id","site_admin", "site_agg" ,"site_latlong_type",
+    "site_latitude","site_longitude","site_buffer","site_key",
+    #---outcome----
+    "out_subindicator_unit"
+  )),
 
   #--------------------------------------
   #--- out_subpillar =="Economics"----
@@ -104,10 +116,21 @@ pairing_spec_cols <- tribble(
   #--------------------------------------
   "Physical",    "context",      list(c(
     #--- location
-    "site_type","site_id","site_admin", "site_agg" ,"site_latlong_type",                    
-    "site_latitude","site_longitude","site_buffer","site_key",
+    #"site_type","site_id","site_admin", "site_agg" ,"site_latlong_type",                    
+    #"site_latitude","site_longitude","site_buffer","site_key",
     #--- outcome_experimental_design
     #"out_exp_design", "out_exp_plot_size",
+    #---outcome----
+    "out_subindicator_unit"
+  )),
+  
+  #--------------------------------------
+  #--- out_subpillar =="Social"----
+  #--------------------------------------
+  "Social",        "context",      list(c(
+    #--- location
+    "site_type","site_id","site_admin", "site_agg" ,"site_latlong_type",
+    "site_latitude","site_longitude","site_buffer","site_key",
     #---outcome----
     "out_subindicator_unit"
   )),
@@ -228,7 +251,7 @@ fun_pair_bio_context <- function(df) {
     sub_df$row_id <- build_row_id(sub_df, id_cols)
     
     df.C <- sub_df %>%
-      dplyr::filter(grepl("C", practice_id)) %>%
+      dplyr::filter(grepl("^[CN]", practice_id)) %>%
       split_ct()
     
     df.C$out_comparison_id <- build_row_id(
@@ -269,7 +292,7 @@ fun_pair_context <- function(df) {
     sub_df$row_id <- build_row_id(sub_df, id_cols)
     
     df.C <- sub_df %>%
-      dplyr::filter(grepl("C", practice_id)) %>%
+      dplyr::filter(grepl("^[CN]", practice_id)) %>%
       split_ct()
     
     df.C$out_comparison_id <- build_row_id(
@@ -334,7 +357,7 @@ fun_pair_yield_focal <- function(df) {
   df$row_id <- ifelse(is_focal_row(df), build_row_id(df, id_cols), NA_character_)
   
   df.C <- df %>%
-    dplyr::filter(grepl("C", practice_id)) %>%
+    dplyr::filter(grepl("^[CN]", practice_id)) %>%
     split_ct()
   
   df.C$out_comparison_id <- ifelse(
@@ -381,7 +404,7 @@ fun_pair_yield_system <- function(df) {
   df$row_id <- ifelse(is_focal_row(df), build_row_id(df, id_cols), NA_character_)
   
   df.C <- df %>%
-    dplyr::filter(grepl("C", practice_id)) %>%
+    dplyr::filter(grepl("^[CN]", practice_id)) %>%
     split_ct()
   
   df.C$out_comparison_id <- ifelse(
@@ -486,7 +509,7 @@ fun_pair_yield_partial_ler <- function(df) {
   exploded$row_id <- build_row_id(exploded, id_cols)
   
   df.C <- exploded %>%
-    dplyr::filter(grepl("C", practice_id)) %>%
+    dplyr::filter(grepl("^[CN]", practice_id)) %>%
     split_ct()
   
   df.C$out_comparison_id <- build_row_id(
@@ -523,6 +546,7 @@ fun_pair_yield_partial_ler <- function(df) {
   )
   
   result %>%
+    apply_ler_control_sets() %>%
     dplyr::rename(
       pler_value = T_pler_value,
       pler_var_value = T_pler_var_value,
@@ -554,7 +578,7 @@ fun_pair_yield_total_ler <- function(df) {
   df$row_id <- ifelse(is_total_ler_row(df), build_row_id(df, id_cols), NA_character_)
   
   df.C <- df %>%
-    dplyr::filter(grepl("C", practice_id)) %>%
+    dplyr::filter(grepl("^[CN]", practice_id)) %>%
     split_ct()
   
   df.C$out_comparison_id <- ifelse(

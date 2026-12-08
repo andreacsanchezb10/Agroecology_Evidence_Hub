@@ -57,7 +57,15 @@ The `09_FOMD_readme` dictionary is worth knowing about: for every field it gives
 `variable / data_type / variable_unit / field_description / notes / values / validation / ref_Source`, where
 `values` points at the governing ontology sheet (e.g. `01_countries[country]`,
 `01_lookup_levels[Field$Site.Type]`, `Yes, No`, `Free numeric entry (positive)`). It is the authority on
-what may go in a cell.
+what may go in a cell. Where that readme and the V3 sheet disagree (slot counts, fields with no description,
+a cell that refuses a value the readme allows): `07a_extraction_guide.md` §11. Which list feeds which
+field: same doc, §4.
+
+**Two undocumented columns upstream.** `04_FOMD_screening.xlsx` carries two columns its own readme sheet does
+not describe (seen 2026-11-24): **`RESPONSIBLE`** — the extractor a paper is assigned to (first names, plus
+the value `fable`) — and **`country`** — the study country, which goes with the `country_priorities` sheet.
+`RESPONSIBLE` was once overwritten by an R script and showed wrong names (Teams, 17 Nov 2026), so check
+with Andrea when an assignment looks wrong.
 
 ### Field blocks in the long tables
 
