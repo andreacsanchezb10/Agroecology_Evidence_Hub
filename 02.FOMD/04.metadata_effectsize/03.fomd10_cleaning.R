@@ -26,22 +26,22 @@ source(file.path(path.metadata.effectsize, "fomd_fun/fun_lookup_ontologies.R"))
 #==========================================================
 # Read datasets
 #==========================================================
-#metadata<-"MD_Rosen_24_Effec_Sc" #Rosenstock et al. 2024. Effects of changing farming practices in African agriculture. 10.1038/s41597-024-03805-z 
+metadata<-"MD_Rosen_24_Effec_Sc" #Rosenstock et al. 2024. Effects of changing farming practices in African agriculture. 10.1038/s41597-024-03805-z 
 #metadata<-"MD_Paut,_24_A glo_Sc" #Paut et al. 2024. A global dataset of experimental intercropping and agroforestry studies in horticulture. 10.1038/s41597-023-02831-7
-metadata<-"MD_Jones_21_A glo_Sc" #Jones et al. 2021. A global database of diversified farming effects on biodiversity and yield. 10.1038/s41597-021-01000-y
+#metadata<-"MD_Jones_21_A glo_Sc" #Jones et al. 2021. A global database of diversified farming effects on biodiversity and yield. 10.1038/s41597-021-01000-y
 #metadata<-"MA_Sanch_22_Finan_Ec" #Sanchez et al. 2022. Financial profitability of diversified farming systems: A global meta-analysis. 10.1016/j.ecolecon.2022.107595
 
 
 #---fomd10.formated
 fomd10.formated <- read_csv(
   file.path(path.metadata.effectsize, "02.fomd10_formated", paste0("fomd10_formated_", metadata, ".csv")),
-  show_col_types = FALSE)
+  show_col_types = FALSE,guess_max = Inf)
   #select(study_id,C_exp_plot_size)
 
 skim(fomd10.formated)
+sort(unique(fomd10.formated$ler_value_total))
 
 ## TO DO: I NEED TO INCLUDE NATURAL HABITATS IN THE apply_CT_subpractice 
-
 #==========================================================
 # Put C_vs_T subpractices in one column for each practice type
 # NOTE: There are rows that has the same subpractice for control and treatment
@@ -296,6 +296,79 @@ fomd10.clean <- apply_CT_commodity_group_intersection(
 )
 
 sort(unique(fomd10.clean$CT_crop_tree_FAO_Food_SubGroup))
+
+#desde aca
+
+
+#--- Reclassifying C_product as C_crop_tree_FAO_Food_Group ----
+fomd10.clean <- apply_lookup_commodity_group(
+  df        = fomd10.clean,
+  ref       = fomd01.products,
+  key_col   = "product",
+  value_col = "FAO.Food.Group",
+  src_col   = "C_product",
+  new_col   = "C_product_FAO_Food_Group",
+  sep       = "\\.\\."
+)
+sort(unique(fomd10.clean$C_product_FAO_Food_Group))
+
+#--- Reclassifying T_product as T_crop_FAO_Food_Group ----
+fomd10.clean <- apply_lookup_commodity_group(
+  df        = fomd10.clean,
+  ref       = fomd01.products,
+  key_col   = "product",
+  value_col = "FAO.Food.Group",
+  src_col   = "T_product",
+  new_col   = "T_product_FAO_Food_Group",
+  sep       = "\\.\\."
+)
+sort(unique(fomd10.clean$T_product_FAO_Food_Group))
+
+#--- Get the FAO_Food_Groups that are common in the C and T practices ----
+fomd10.clean <- apply_CT_commodity_group_intersection(
+  df      = fomd10.clean,
+  col_C   = "C_product_FAO_Food_Group",
+  col_T   = "T_product_FAO_Food_Group",
+  new_col = "CT_product_FAO_Food_Group"
+)
+
+sort(unique(fomd10.clean$CT_product_FAO_Food_Group))
+
+#--- Reclassifying C_product as C_crop_FAO_Food_SubGroup ----
+fomd10.clean <- apply_lookup_commodity_group(
+  df        = fomd10.clean,
+  ref       = fomd01.products,
+  key_col   = "product",
+  value_col = "FAO.Food.SubGroup",
+  src_col   = "C_product",
+  new_col   = "C_product_FAO_Food_SubGroup",
+  sep       = "\\.\\."
+  
+)
+sort(unique(fomd10.clean$C_product_FAO_Food_SubGroup))
+
+#--- Reclassifying T_crop_diversity as T_crop_FAO_Food_SubGroup ----
+fomd10.clean <- apply_lookup_commodity_group(
+  df        = fomd10.clean,
+  ref       = fomd01.products,
+  key_col   = "product",
+  value_col = "FAO.Food.SubGroup",
+  src_col   = "T_product",
+  new_col   = "T_product_FAO_Food_SubGroup",
+  sep       = "\\.\\."
+  
+)
+sort(unique(fomd10.clean$T_product_FAO_Food_SubGroup))
+
+#--- Get the CT_product_FAO_Food_SubGroup that are common in the C and T product ----
+fomd10.clean <- apply_CT_commodity_group_intersection(
+  df      = fomd10.clean,
+  col_C   = "C_product_FAO_Food_SubGroup",
+  col_T   = "T_product_FAO_Food_SubGroup",
+  new_col = "CT_product_FAO_Food_SubGroup"
+)
+
+sort(unique(fomd10.clean$CT_product_FAO_Food_SubGroup))
 
 #--- Reclassifying out_subindicator as effect_size_type ----
 fomd10.clean <- apply_lookup_ontologies(

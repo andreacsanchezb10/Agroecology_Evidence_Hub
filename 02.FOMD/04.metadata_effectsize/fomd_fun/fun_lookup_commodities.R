@@ -34,7 +34,16 @@ fomd01.crops.trees<-rbind(
   distinct(crop_tree_diversity,SPAM.Food.Group,FAO.Food.SubGroup,FAO.Food.Group)%>%
   arrange(crop_tree_diversity)
 
-
+fomd01.products<-
+  fomd01.product.new%>%
+     filter(!is.na(Product))%>%
+     distinct(Product,SPAM.Food.Group,FAO.Food.SubGroup,FAO.Food.Group)%>%
+     rename("product"="Product")%>%
+     filter(!is.na(FAO.Food.Group))%>%
+     filter(FAO.Food.Group != "NA")%>%
+     filter(!is.na(product))%>%
+  distinct(product,SPAM.Food.Group,FAO.Food.SubGroup,FAO.Food.Group)%>%
+  arrange(product)
 
 # ============================================================
 # lookup_helpers.R
@@ -104,6 +113,8 @@ apply_CT_commodity_group_intersection <- function(df, col_C, col_T, new_col, sep
 
 # ── Only these two names are pushed to the global environment ──────────────
 assign("fomd01.crops.trees",              fomd01.crops.trees,              envir = .GlobalEnv)
+assign("fomd01.products",              fomd01.products,              envir = .GlobalEnv)
+
 
 assign("apply_lookup_commodity_group",        apply_lookup_commodity_group,        envir = .GlobalEnv)
 assign("apply_CT_commodity_group_intersection", apply_CT_commodity_group_intersection, envir = .GlobalEnv)
