@@ -28,11 +28,13 @@ source(file.path(path.metadata.effectsize,"fomd_fun/fun_pler_ler_calculation.R")
 fomd10_clean_dir   <- file.path(path.metadata.effectsize, "03.fomd10_clean")
 fomd10_clean_files <- list.files(fomd10_clean_dir, pattern = "^fomd10_clean_.*\\.csv$", full.names = TRUE)
 
-fomd10.clean <- purrr::map_dfr(
-  fomd10_clean_files, readr::read_csv,
-  show_col_types = FALSE,
-  col_types = harmonize_col_types(fomd10_clean_files)
-)
+fomd10.clean <- purrr::map_dfr(fomd10_clean_files, readr::read_csv,
+                               col_types = readr::cols(.default = readr::col_character()), show_col_types = FALSE)
+num_cols <- c("C_out_value","T_out_value","C_out_var_value","T_out_var_value",
+              "C_out_var_value_l","C_out_var_value_u","T_out_var_value_l","T_out_var_value_u",
+              "C_out_sample_size","T_out_sample_size","pler_value","pler_var_value",
+              "ler_value_total","ler_var_value_total")
+fomd10.clean <- fomd10.clean %>% mutate(across(any_of(num_cols), ~ suppressWarnings(as.numeric(.x))))
 
 # --- quick check ---
 skim(fomd10.clean)
