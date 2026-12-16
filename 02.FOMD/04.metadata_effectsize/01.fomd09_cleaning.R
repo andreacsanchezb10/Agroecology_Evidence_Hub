@@ -27,6 +27,7 @@ source(file.path(path.metadata.effectsize,"/fomd_fun/fun_lookup_ontologies.R"))
 #metadata<-"MD_Jones_21_A glo_Sc" #Jones et al. 2021. A global database of diversified farming effects on biodiversity and yield. 10.1038/s41597-021-01000-y
 #metadata<-"MA_Sanch_22_Finan_Ec" #Sanchez et al. 2022. Financial profitability of diversified farming systems: A global meta-analysis. 10.1016/j.ecolecon.2022.107595
 metadata<-"MA_Corbe_20_Limit_Na" #Corbeels et al. 2022. Limits of conservation agriculture to overcome low crop yields in sub-Saharan Africa. 10.1038/s43016-020-0114-x
+#metadata<- "MA_Gelag_26_Globa_Un" #Gelagay, S., Habtamu, Wuletaw Abera, & Lulseged Tamene (2026). Global Meta Dataset of Agroecological Intervention and Innovation. Unpublished dataset.
 
 #--- Check that every verified-paper .xlsm in a subfolder shares the same columns
 check_09FOMD_column_consistency(subfolder = metadata)

@@ -23,6 +23,7 @@ source(file.path(path.metadata.effectsize, "fomd_fun/fun_pairing_CT.R"))
 #metadata<-"MD_Jones_21_A glo_Sc" #Jones et al. 2021. A global database of diversified farming effects on biodiversity and yield. 10.1038/s41597-021-01000-y
 #metadata<-"MA_Sanch_22_Finan_Ec" #Sanchez et al. 2022. Financial profitability of diversified farming systems: A global meta-analysis. 10.1016/j.ecolecon.2022.107595
 metadata<-"MA_Corbe_20_Limit_Na" #Corbeels et al. 2022. Limits of conservation agriculture to overcome low crop yields in sub-Saharan Africa. 10.1038/s43016-020-0114-x
+#metadata<- "MA_Gelag_26_Globa_Un" #Gelagay, S., Habtamu, Wuletaw Abera, & Lulseged Tamene (2026). Global Meta Dataset of Agroecological Intervention and Innovation. Unpublished dataset.
 
 #---09_FOMD_clean
 fomd09.clean <- read_csv(
@@ -272,16 +273,16 @@ cols_to_check <- c(pairing_base_cols, context_extra)
 cols_to_check
 
 rows <- fomd09.clean %>%
-  filter(study_id == "JA_Bossi_05_Soil _Mi",
-         out_subindicator == "Soil Organic Carbon",
-         practice_id %in% c("C3", "C6")) %>%
+  filter(study_id == "JA_Thier_13_Conse_So",
+         out_subindicator == "Soil Carbon Stocks",
+         practice_id %in% c("C2", "T1")) %>%
   select(practice_id, all_of(cols_to_check))
 
-c <- rows %>% filter(practice_id == "C3") %>% select(-practice_id) %>% unlist()
-t <- rows %>% filter(practice_id == "C6") %>% select(-practice_id) %>% unlist()
+c <- rows %>% filter(practice_id == "C2") %>% select(-practice_id) %>% unlist()
+t <- rows %>% filter(practice_id == "T1") %>% select(-practice_id) %>% unlist()
 
-tibble(column = names(c), C1 = c, T3 = t) %>%
-  filter(C1 != T3 | is.na(C1) != is.na(T3))
+tibble(column = names(c), C1 = c, T1 = t) %>%
+  filter(C1 != T1 | is.na(C1) != is.na(T1))
 
 #-------------------------------------------------------------------------------------
 #--- Pairing yield focal function -----
@@ -312,13 +313,13 @@ nrow(missing_yield_focal)   # how many never found their Treatment
 missing_yield_focal
 
 rows <- fomd09_focal %>%
-  filter(study_id == "JA_Verma_23_Asses_In", 
-         out_subindicator == "Crop Residue Yield",
-         practice_id %in% c("C3","T3")) %>%
+  filter(study_id == "JA_Thier_13_Integ_In", 
+         out_subindicator == "Crop Yield",
+         practice_id %in% c("C1","C3")) %>%
   select(practice_id, all_of(id_cols))
 
-c <- rows %>% filter(practice_id == "C3") %>% select(-practice_id) %>% slice(1) %>% unlist()
-t <- rows %>% filter(practice_id == "T3") %>% select(-practice_id) %>% slice(1) %>% unlist()
+c <- rows %>% filter(practice_id == "C1") %>% select(-practice_id) %>% slice(1) %>% unlist()
+t <- rows %>% filter(practice_id == "C3") %>% select(-practice_id) %>% slice(1) %>% unlist()
 
 tibble(column = names(c), C = c, T = t) %>%
   filter(C != T | is.na(C) != is.na(T))
@@ -494,6 +495,26 @@ fomd10.formated <- dplyr::bind_rows(
 
 skim(fomd10.formated)
 sort(unique(fomd10.formated$out_domain))
+
+#==========================================================
+# Monoculture on the empty Treatment side
+#==========================================================
+# A sole-crop control is "Monoculture" in every diversification block, but a treatment
+# is coded only in the block it tests (intercrop, crop_seq OR agrof). When the treatment
+# has another of these blocks coded, copy the control's Monoculture value into its empty
+# block, so that block shows no false contrast. (e.g. JA_Ayala_09, JA_Ferna_23)
+emp    <- function(x) is.na(x) | x == ""
+div    <- c("intercrop", "crop_seq", "agrof")
+T_cols <- paste0("T_", div, "_subpractice")
+T_orig <- fomd10.formated[T_cols]
+for (p in div) {
+  cc <- paste0("C_", p, "_subpractice"); tc <- paste0("T_", p, "_subpractice")
+  other <- Reduce(`|`, lapply(setdiff(T_cols, tc), function(cn) !emp(T_orig[[cn]])))
+  fill  <- grepl("Monoculture", fomd10.formated[[cc]]) & emp(fomd10.formated[[tc]]) & other
+  fomd10.formated[[tc]][fill] <- fomd10.formated[[cc]][fill]
+}
+
+
 #==========================================================
 # Write fomd10.formated
 #==========================================================
