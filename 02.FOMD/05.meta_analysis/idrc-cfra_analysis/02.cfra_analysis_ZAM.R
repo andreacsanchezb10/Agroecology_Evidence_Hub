@@ -24,7 +24,7 @@ path.output        <- paste0(path.meta.analysis,"/02.cfra_analysis/Zambia/")
 #--- 0. Country settings (the only part to change per country) ----
 #==========================================================
 country_name <- "Zambia"
-country_code <- "zam"
+country_code <- "zbm"
 
 # One row per archetype: code, name, gpkg file, and rule defining its high-priority areas
 archetypes <- tribble(
@@ -44,10 +44,10 @@ cut_positive <- 65
 cut_negative <- 35
 
 # Extension of the evidence by agro-ecological zone (Methods 2.2.1)
-neighbour_countries <- c("Ethiopia", "Tanzania", "Uganda")   # bordering project countries
+neighbour_countries <- c("Malawi", "Tanzania", "Angola")   # bordering project countries
 min_share_aez       <- 10                                     # main zones: >= 10% of the high-priority areas
-aez_files <- c(Kenya = "GAEZ_AEZ57_KEN.tif", Ethiopia = "GAEZ_AEZ57_ETH.tif",
-               Tanzania = "GAEZ_AEZ57_TZA.tif", Uganda = "GAEZ_AEZ57_UGA.tif")   # country first
+aez_files <- c(Zambia = "GAEZ_AEZ57_ZMB.tif", Angola = "GAEZ_AEZ57_AGO.tif",
+               Tanzania = "GAEZ_AEZ57_TZA.tif", Malawi = "GAEZ_AEZ57_MWI.tif")   # country first
 
 #==========================================================
 # Read functions

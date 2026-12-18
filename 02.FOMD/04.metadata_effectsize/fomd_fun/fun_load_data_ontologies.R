@@ -31,7 +31,7 @@ fomd01.product.new <- read_xlsx(
 
 fomd01.vars.crops <- read_xlsx(
   file.path(path.metadata.structure, "01_FOMD_ontologies.xlsx"),
-  sheet = "01_vars_crops")
+  sheet = "01_vars_crops", guess_max = Inf)
 
 fomd01.outcomes <- read_xlsx(
   file.path(path.metadata.structure, "01_FOMD_ontologies.xlsx"),

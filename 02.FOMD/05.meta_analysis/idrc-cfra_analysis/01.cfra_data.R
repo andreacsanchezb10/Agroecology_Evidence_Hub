@@ -189,17 +189,19 @@ nrow(fomd10.cfra); length(unique(fomd10.cfra$study_id))
 #[1] v51 334; v52 418; v52.2 408; 415; 419;410;451
 
 #--- 1.6 Outcomes: outcome group and direction of each paired comparison (criterion iv) ----
+#--- 1.6.1 Check BEFORE the join: subindicators not in outcome_lookup ----
+# They will be dropped; add them to outcome_lookup (cfra_fun/fun_outcome_reclassification.R) if they should be kept.
+dropped.outcomes <- fomd10.cfra %>%
+  filter(!out_subindicator %in% outcome_lookup$out_subindicator) %>%
+  count(out_subindicator, country, study_id, name = "n_rows", sort = TRUE)
+dropped.outcomes
+
+n.before <- nrow(fomd10.cfra)
+
 fomd10.cfra <- add_outcome_direction(fomd10.cfra)
+stopifnot(n.before - nrow(fomd10.cfra) == sum(dropped.outcomes$n_rows))   # join drops only these rows, adds none
 
 #sort(unique(fomd10$study_id[fomd10$out_subindicator=="Total Factor Productivity"])) 
-
-#--- 1.6.1 # Check: subindicators in the data that are not in outcome_lookup ----
-# They will be dropped; add them to outcome_lookup (cfra_fun/fun_outcomes.R) if they should be kept.
-setdiff(unique(fomd10.cfra$out_subindicator), outcome_lookup$out_subindicator)
-
-fomd10.cfra %>% filter(pest_count) %>%
-  group_by(bio_func_group, T_product, outcome_group, lower_is_better) %>%
-  summarise(paired_comparisons = n_distinct(effect_size_id), .groups = "drop")
 
 nrow(fomd10.cfra); length(unique(fomd10.cfra$study_id))
 #[1] v51 17291; v52 25480; v52.2 25063; 25513; 25545; 25605; 25091; 25025

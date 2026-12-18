@@ -276,8 +276,10 @@ bio_func_group,Character,NA,NA
 bio_ground_ref,Character,NA,NA
 out_subindicator,Character,"Harmonised sub-outcome category assigned to the reported outcome, based on the controlled ontology.",Crop Yield
 out_indicator,Character,Outcome indicator name,Product Yield
-out_subpillar,NA,NA,NA
+out_subpillar,NA,Outcome subpillar name,NA
 out_pillar,Character,Outcome pillar name,Productivity
+out_domain,Character,Outcome domain name,NA
+out_subdomain,NA,Outcome subdomain name,NA
 C_out_subindicator_unit,NA,NA,NA
 T_out_subindicator_unit,Character,Unit of measurement for the outcome (please use SI units),kg/ha
 out_soil_depth_u,Numeric,"The depth for which the MeanC and MeanT correspond for soil properties in cm (lowest depth value = upper, so if you have a depth of 0-20 cm the lowest value = 20).",0

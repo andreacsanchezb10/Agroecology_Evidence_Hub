@@ -10,7 +10,7 @@
 #==========================================================
 ler_control_sets <- tibble::tribble(
   ~study_id,              ~out_subindicator, ~ler_set,          ~C_practice_id,
-  "JA_Dua, _17_Effec_LR", "Crop Yield",      "0% N",            c("C1","C3","C5","C7","C9","C11"),
+  #"JA_Dua, _17_Effec_LR", "Crop Yield",      "0% N",            c("C1","C3","C5","C7","C9","C11"),
   "JA_Dua, _17_Effec_LR", "Crop Yield",      "100% N",          c("C2","C4","C6","C8","C10","C12"),
   "JA_GREWA_92_AGROF_Ag", "Crop Yield",      "Leucaena 0.75 m", c("C1","C3","C4","C5"),
   "JA_GREWA_92_AGROF_Ag", "Crop Yield",      "Leucaena 3.75 m", c("C2","C3","C4","C5"),
