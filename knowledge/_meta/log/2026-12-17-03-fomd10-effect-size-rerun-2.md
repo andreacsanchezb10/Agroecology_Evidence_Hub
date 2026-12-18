@@ -1,0 +1,7 @@
+2026-12-17 — Third check run of `04.fomd10_effect_size.R` (writes disabled), after Andrea moved Step 2 of `fun_cv_missing_calculation.R` to the Nakagawa 2023 two-step average (study first, then across studies weighted by mean n) — no docs updated.
+
+- Runs end to end. Errors: dangling `select(` lines 183–219, loose `filter(` line 305, and a new typo at line 330 (`all_off` should be `all_of`). Because of the typo, the irrelevant columns are not removed.
+- Still pass: unique ids and the same id set at every step, LER guard hits only JA_Mutig_11 (8), SE recovery 419 C / 195 T, bias sign correct on all CV-route lnRR rows, all Gelag rows get yi.
+- Not applied yet: the `%in%` zero-mean fix (32 C / 36 T lost), the LM0279 LER id (9 rows).
+- Extreme lnRR: the two-step average lowers them (|correction| > 5 falls from about 20.4k to 15.5k; Maize Crop Yield T group CV from 18 to 5.6) but does not fix them. The 0.0001 zero placeholders still feed the averages. Adding `T_out_mean > 1e-4, C_out_mean > 1e-4` to both Step 2 filters, tested on the new code, brings |correction| > 5 to 129 and > 1 to 3,132; the maize CV becomes 1.71.
+- With the two-step weighting, a few studies dominate the maize CV: AC0051 (survey, n 87/207, SE converted to SD, study CV 9.05) gives 57% of it; AC0158 (SD 1722 against mean 18, CV about 67) looks like a unit mismatch. Both are for Andrea to check against the papers. Method choices stay with Andrea.

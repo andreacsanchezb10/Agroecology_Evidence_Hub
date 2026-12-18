@@ -71,6 +71,7 @@ Acacia abyssinica,NA
 Acacia nubica,NA
 Acalypha fimbriata,NA
 Acioa barteri Leaves and Twigs,NA
+Actinomycetes,NA
 Adansonia digitata,Fruits
 Adansonia digitata Seed,Fruits
 Adansonia digitata Seed Cake,Fruits
@@ -225,10 +226,12 @@ Barley Sprouted Grain,Cereals
 Barley Straw,Cereals
 Barley Straw Dried,Cereals
 Barley Straw Fermented,Cereals
+Barnyard Millet,Cereals
 Basil,NA
 Bats,NA
 Beef Survival Meal,NA
 Bees,NA
+Beet,Vegetables
 Beet Fodder Ensiled,NA
 Beet Pulp,NA
 Beet Pulp Dried,NA
@@ -258,6 +261,7 @@ Black Gram,Pulses and legumes
 Black Oats,Cereals
 Black Pepper,NA
 Black Pepper Fruit,NA
+Black Pepper Seed,NA
 Black Soldier Fly Larvae,NA
 Black Soldier Fly Larvae Dried Ground,NA
 Blattodea,NA
@@ -341,7 +345,7 @@ Canola Ground,Nuts and seeds
 Canola Leaf,Vegetables
 Canola Oil,Nuts and seeds
 Canola Seed,Nuts and seeds
-Capsicum,NA
+Capsicum,Vegetables
 Carabids,NA
 Carbohydrate,NA
 Carboxymethyl Cellulose,NA
@@ -349,6 +353,7 @@ Carboxymethyl Cellulose Dried Ground Heated,NA
 Cardamom,NA
 Carissa edulis,NA
 Carob Ground,NA
+Carpophilus sp.,NA
 Carrot,Vegetables
 Carrot Waste,Vegetables
 Casein,NA
@@ -454,6 +459,8 @@ Chicken Offal Dried Ground,NA
 Chickpea,Pulses and legumes
 Chickpea Haulm,Pulses and legumes
 Chili,NA
+Chili Pepper Fresh Fruit,Vegetables
+Chili dry,NA
 Chilo partellus,NA
 Chilo spp.,NA
 Chilopoda,NA
@@ -568,6 +575,7 @@ Cowpea Leaves,Vegetables
 Cowpea Pod,Pulses and legumes
 Cowpea Residue,Pulses and legumes
 Cowpea Vine,Pulses and legumes
+Crhysomelidae,NA
 Crop Byproduct,NA
 Crossopterix febrifuga,NA
 Crotalaria breviflora,NA
@@ -636,6 +644,7 @@ Desmodium tortuosom Dried,NA
 Desmodium uncinatum,NA
 Dexapanthenol,NA
 Dextrin,NA
+Diabrotica spp.,NA
 Dicalcium Phosphate,NA
 Dicalcium Phosphate Dried Ground,NA
 Dicalcium Phosphate Ground,NA
@@ -658,6 +667,7 @@ Diplopoda,NA
 Diptera,NA
 Distillers Grain Dried,NA
 Domestic Guineafowl,NA
+Dragon fruit,Fruits
 Dung Beetles,NA
 Durum Wheat,Cereals
 Earthworms,NA
@@ -669,6 +679,7 @@ Egg Boiled Dried Ground,NA
 Eggplant,Vegetables
 Egyptian Clover,NA
 Elancoban,NA
+Elephant foot yam,Roots and tubers
 Eleusine floccifolia,NA
 Elionurus muticus,NA
 Enset,Roots and tubers
@@ -777,9 +788,11 @@ Forage Trees,NA
 Forb,NA
 Forest Pasture,NA
 Fossil Shell Ground,NA
+Foxtail Millet,Cereals
 Free Gossypol,NA
 Frogs,NA
 Fruit Product,NA
+Fuelwood,NA
 Fumaric Acid,NA
 Fungi,NA
 Gamasina,NA
@@ -854,6 +867,7 @@ Groundnut Veins Dried,Nuts and seeds
 Growers Concentrate,NA
 Growers Diet,NA
 Growers Premix,NA
+Guar Gum,Pulses and legumes
 Guar Gum Ground,Pulses and legumes
 Guinea Grass,NA
 Guinea Pig,NA
@@ -885,7 +899,8 @@ Hoodia gordonii,NA
 Hops,NA
 Hordeum vulgare Dried,Cereals
 Horsegram,Pulses and legumes
-Hot Peppers,NA
+Hot Pepper Dry Fruit,NA
+Hot Pepper Fresh Fruit,Vegetables
 Housefly Maggot Dried Ground,NA
 Hoverflies,NA
 Huckleberry,Vegetables
@@ -914,6 +929,7 @@ Isoptera,NA
 Jackfruit,Fruits
 Jackfruit Seed Dried Fermented Ground,Fruits
 Jackfruit Seed Dried Ground,Fruits
+Jalapeno pepper,Vegetables
 Japanese Quail,NA
 Jardinea congoensis,NA
 Jatropha curcas,NA
@@ -934,7 +950,9 @@ Jojoba Ground,Nuts and seeds
 Juncaceae,NA
 Jute Mallow,Vegetables
 Kale,Vegetables
+Kalmegh,NA
 Kanwa-Potassium Salt,NA
+Kasuri fenugreek,Pulses and legumes
 Kenaf (Fibre),NA
 Khat Leftover,NA
 Khat Leftover Crushed Dried,NA
@@ -943,6 +961,7 @@ Khaya senegalensis Dried,NA
 Khaya senegalensis Leaves,NA
 Khaya senegalensis Leaves Dried,NA
 Kikuyu Grass,NA
+Knol khol,Vegetables
 Kochia scoparia,NA
 Kola Nut,NA
 L-Tryptophan,NA
@@ -1010,6 +1029,7 @@ Lippia javanica,NA
 Lippia javanica Leaves,NA
 Lippia javanica Leaves Dried Ground,NA
 Lithobius forficatus,NA
+Little Millet,Cereals
 Liverworts,NA
 Lizards,NA
 Lolium,NA
@@ -1121,6 +1141,7 @@ Megathyrsus maximus Bran,NA
 Megathyrsus maximus Dried,NA
 Megathyrsus maximus Leaves,NA
 Megathyrsus maximus Wilted,NA
+Melia dubia,NA
 Melinis repens,NA
 Melon Seed Husk,Vegetables
 Melon Seed Husk Ground,Vegetables
@@ -1181,6 +1202,7 @@ Morus indica Leaves,NA
 Morus indica Leaves Crushed Dried,NA
 Mosses,NA
 Moth,NA
+Mothbean,Pulses and legumes
 Mucuna,Pulses and legumes
 Mucuna pruriens,Pulses and legumes
 Mucuna pruriens Dried,Pulses and legumes
@@ -1197,6 +1219,7 @@ Mucuna pruriens Seed Boiled Dried Ground,Pulses and legumes
 Mucuna pruriens Seed Crushed,Pulses and legumes
 Mung Bean,Pulses and legumes
 Mung Bean Haulm,Pulses and legumes
+Mustard,Nuts and seeds
 Myrtus communis Leaves,NA
 Myrtus communis Leaves Dried Ground,NA
 Napier Grass,NA
@@ -1214,6 +1237,7 @@ New Cocoyam,Roots and tubers
 Niger,Nuts and seeds
 Niger Seed,Nuts and seeds
 Nile Perch Fish Oil,NA
+Nitidulidae,NA
 Nitrobacter,NA
 Nitrospira,NA
 Noug,Nuts and seeds
@@ -1222,6 +1246,7 @@ Noug Dried,Nuts and seeds
 Noug Ground,Nuts and seeds
 Noug Seed Cake,Nuts and seeds
 Noug Seed Ground,Nuts and seeds
+Nymphalidae,NA
 Oat,Cereals
 Oat Dried,Cereals
 Oat Ensiled,Cereals
@@ -1293,6 +1318,7 @@ Oxytenanthera abyssinica Leaves,NA
 Oxytenanthera abyssinica Leaves Dried,NA
 Oyster Shells,NA
 Oyster Shells Ground,NA
+Pagiocerus frontalis,NA
 Palisade Grass,NA
 Palm Kernel Cake,NA
 Palm Kernel Cake Dried,NA
@@ -1325,6 +1351,7 @@ Pea,Pulses and legumes
 Pea Seed Hull,Pulses and legumes
 Pea Straw,Pulses and legumes
 Peach,Fruits
+Pear,Fruits
 Pearl Millet,Cereals
 Pennisetum,NA
 Pennisetum Dried,NA
@@ -1347,8 +1374,8 @@ Pennisetum purpureum Ensiled,NA
 Pennisetum purpureum Ground,NA
 Pennisetum purpureum Wilted,NA
 Pennisetum villosum,NA
-Pepper,NA
-Pepper Fruit,Vegetables
+Pepper Dry Fruit,NA
+Pepper Fresh Fruit,Vegetables
 Pepper Seed,NA
 Pericopis laxiflora,NA
 Pericopis laxiflora Leaves and Twigs,NA
@@ -1526,6 +1553,7 @@ Samanea saman,NA
 Samanea saman Dried Ground,NA
 Samanea saman Wilted,NA
 Sand,NA
+Sapota,Fruits
 Sardine,NA
 Sardine Ground,NA
 Scarabaeus viettei,NA
@@ -1541,6 +1569,7 @@ Schoenefeldia gracilis Dried,NA
 Searsia lancea,NA
 Searsia pyroides,NA
 Selenium,NA
+Sesame,Nuts and seeds
 Sesame Fermented,Nuts and seeds
 Sesame Ground,Nuts and seeds
 Sesame Residue,Nuts and seeds
@@ -1588,6 +1617,7 @@ Siam Weed Leaves Ground,NA
 Sida acuta,NA
 Sida cordifolia,NA
 Silverleaf,NA
+Sitophilus zeamais,NA
 Skimmed Milk Powder,NA
 Smutsfinger Grass,NA
 Snail,NA
@@ -1799,6 +1829,7 @@ Toxynil Ground,NA
 Trace-elements Mix,NA
 Trachyspermum ammi Seed,NA
 Trees,NA
+Tribolium castaneum,NA
 Tribulus terrestris,NA
 Tricalcium Phosphate,NA
 Tridax procumbens,NA

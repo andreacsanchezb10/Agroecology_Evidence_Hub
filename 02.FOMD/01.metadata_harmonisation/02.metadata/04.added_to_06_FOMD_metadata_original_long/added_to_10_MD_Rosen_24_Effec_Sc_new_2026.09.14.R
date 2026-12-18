@@ -2132,8 +2132,8 @@ sort(unique(md.era.short.clean$C_fert_inorganic_type_amount_unit))
 sort(unique(md.era.short.clean$T_fert_inorganic_type_amount_unit))
 
 ## Code to check mismatches for any amount/unit pair: This is ready, nothing to check
-mismatch_report <- do.call(rbind, lapply(inorganicNPK_fert_pairs, function(p)
-  check_length_mismatch_amount_unit(md.era.short.clean, p[1], p[2])))
+#mismatch_report <- do.call(rbind, lapply(inorganicNPK_fert_pairs, function(p)
+ # check_length_mismatch_amount_unit(md.era.short.clean, p[1], p[2])))
 View(mismatch_report)
 
 sort(unique(md.era.short.clean$C_fert_inorganicN_amount_unit)) 
@@ -3892,10 +3892,15 @@ names(md.era.short.clean)
 #That is not possible, code to convert SE to positive values
 #I checked the studies one by one to be sure the values should be possitive
 md.era.short.clean<-md.era.short.clean %>%
-  mutate(C_out_var_value = if_else(C_out_var_metric == "SE (Standard Error)" & C_out_var_value < 0,
+  mutate(
+    C_out_value=case_when(study_id%in%c("CJ0039","CJ0014")&grepl("Yield",out_subindicator)&
+                            C_out_value< 0~C_out_value*-1, TRUE~C_out_value),
+    T_out_value=case_when(study_id%in%c("CJ0039","CJ0014")&grepl("Yield",out_subindicator)&
+                            T_out_value< 0~T_out_value*-1, TRUE~T_out_value),
+    C_out_var_value = if_else(C_out_var_metric == "SE (Standard Error)" & C_out_var_value < 0,
                                    C_out_var_value * -1,
                                    C_out_var_value),
-         T_out_var_value = if_else(T_out_var_metric == "SE (Standard Error)" & T_out_var_value < 0,
+    T_out_var_value = if_else(T_out_var_metric == "SE (Standard Error)" & T_out_var_value < 0,
                                    T_out_var_value * -1,
                                    T_out_var_value) )%>%
   mutate(T_out_year=case_when(
@@ -4051,6 +4056,24 @@ md.era.short.clean %>%
 md.era.short.clean <- md.era.short.clean %>%
   select(-any_of(c("site_key", "C_trt_key", "T_trt_key", "C_se", "T_se", "C_mean_reps", "T_mean_reps")))
 
+md.era.short.clean <- md.era.short.clean %>%
+  mutate(
+    C_out_subindicator_unit=case_when(
+      study_id=="AC0158"&out_subindicator%in%c("Crop Yield","Biomass Yield")~"kg/ha",
+      TRUE~C_out_subindicator_unit),
+    T_out_subindicator_unit=case_when(
+      study_id=="AC0158"&out_subindicator%in%c("Crop Yield","Biomass Yield")~"kg/ha",
+      TRUE~T_out_subindicator_unit),
+    C_out_value=case_when(
+      study_id=="AC0158"&C_out_value==9.8~9800,
+      study_id=="AC0158"&C_out_value==18.105~18105,
+      TRUE~C_out_value),
+    T_out_value=case_when(
+      study_id=="AC0158"&T_out_value==9.671~9671,
+      study_id=="AC0158"&T_out_value==17.827~17827,
+      TRUE~T_out_value))
+
+
 # Quick checks ----
 md.era.short.clean %>%
   select(study_id, effect_size_id, authors, title,country,
@@ -4155,6 +4178,12 @@ md.era.short.clean<-md.era.short.clean%>%
     out_subindicator=="Land Equivalent Ratio"~T_out_var_value,
     TRUE~NA))
 
+md.era.short.clean<-md.era.short.clean%>%
+  mutate(ler_comparison_id =if_else(
+    study_id=="LM0279"&
+      out_subindicator == "Land Equivalent Ratio",  out_comparison_id, NA_character_))
+
+sort(unique(md.era.short.clean$ler_comparison_id[md.era.short.clean$study_id=="LM0279"]))
 
 #C_intercrop_subpractice=="Monoculture"&T_intercrop_subpractice
 #"Green Manure"

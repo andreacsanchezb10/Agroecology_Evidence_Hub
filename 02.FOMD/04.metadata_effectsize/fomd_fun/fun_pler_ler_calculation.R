@@ -86,7 +86,9 @@ fun_calculate_ler <- function(dt) {
       # Total LER = sum of Partial LERs. na.rm = TRUE skips rows with no
       # per-crop value (e.g. the "Land Equivalent Ratio"-tagged rows, which
       # get their value from the fallback step below instead).
-      ler_value_calc = sum(pler_value_calc, na.rm = TRUE),
+      n_crops_expected = lengths(strsplit(first(T_crop_tree_diversity), "-")),
+      ler_value_calc = if_else(sum(!is.na(pler_value_calc)) < n_crops_expected,
+                               NA_real_, sum(pler_value_calc, na.rm = TRUE)),
       
       # Variances of independent quantities ADD (not their SDs) — so the
       # Total LER's variance is the sum of each crop's own pler_sd_calc,

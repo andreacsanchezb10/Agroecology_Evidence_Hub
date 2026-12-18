@@ -41,7 +41,7 @@ skim(fomd10.clean)
 
 length(fomd10_clean_files) # how many source files got combined
 nrow(fomd10.clean)
-length(unique(fomd10.clean$study_id)) #36 -> 1846 -> 1851; 1854; 1860
+length(unique(fomd10.clean$study_id)) #36 -> 1846 -> 1851; 1854; 1860;1892
 #sort(unique(fomd10.clean$study_id[is.na(fomd10.clean$C_out_value )]))
 #sort(unique(fomd10.clean$study_id[fomd10.clean$C_out_var_metric =="95% Confidence Intervals"]))
 
@@ -122,11 +122,11 @@ skim(fomd10.n.cv$C_out_cv_final) #110581; 87169; 87285
 skim(fomd10.n.cv$T_out_cv_final) #110581; 87169; 87285
 
 ## TO CHECK: there is a problem here, the code did not calculate n of samples for some rows of C
-skim(fomd10.n.cv$C_out_sample_size) #12758; 12110
-skim(fomd10.n.cv$C_out_sample_size_imputed) #9743; 9095
+skim(fomd10.n.cv$C_out_sample_size) #12758; 12110;
+skim(fomd10.n.cv$C_out_sample_size_imputed) #9743; 9095;
 
 skim(fomd10.n.cv$T_out_sample_size) #12758; 12110;12080
-skim(fomd10.n.cv$T_out_sample_size_imputed)  #9743; 9095
+skim(fomd10.n.cv$T_out_sample_size_imputed)  #9743; 9095;
 
 prueba<-fomd10.n.cv%>%
   filter(out_subindicator=="Crop Yield",
@@ -220,8 +220,6 @@ fomd10.ler<- fun_calculate_ler(fomd10.n.cv)
 sort(unique(fomd10.ler$study_id))
 
 
-## TO CHECK: there is a problem with JA_Dua, _17_Effec_LR ler since there are multiple controls
-## TO CHECK: HOW TO RESOLVE THE PROBLEM WITH DUA..
 ## HOW TO GET var LER values need to be calculated
 crop_check <- fomd10.mean.sd %>%
   filter(!is.na(ler_comparison_id)) %>%
@@ -327,7 +325,7 @@ irrelevant_cols<- c(
 
 #--------- Remove irrelevant columns ------------
 fomd10.effectsize<-fomd10.effectsize%>%
-  select(-irrelevant_cols)
+  select(-all_of(irrelevant_cols))
 
 write_csv(fomd10.effectsize, paste0(path.metadata.effectsize, "04.fomd10_effect_size/fomd10_effect_size.csv"))
 

@@ -20,7 +20,10 @@ source(file.path(path.meta.analysis, "cfra_fun/fun_food_groups.R"))
 # Read datasets
 #==========================================================
 #--- fomd10.effect.size -----
-fomd10<-read_csv(file.path(path.metadata.effectsize,"04.fomd10_effect_size/fomd10_effect_size.csv"), show_col_types = FALSE)
+fomd10<-read_csv(file.path(path.metadata.effectsize,"04.fomd10_effect_size/fomd10_effect_size.csv"),
+                 show_col_types = FALSE, guess_max = Inf)
+stopifnot(nrow(problems(fomd10)) == 0)   # stops if any value is still lost on reading
+
 nrow(fomd10) #v51: 167802;v52: 167797; 168436; 168434; 168595; 168521
 length(unique(fomd10$study_id)) #1844; 1854; 1860
 
@@ -54,8 +57,8 @@ sort(unique(fomd10.cfra$country)) #15
 sort(unique(fomd10.cfra$C_site_latitude))
 sort(unique(fomd10.cfra$T_site_latitude))
 length(unique(fomd10.cfra$study_id));nrow(fomd10.cfra) 
-#[1] v51 637; v52 637; 646; 651
-#[1] v51 42892; v52 42892; 43373; 43492; 43422
+#[1] v51 637; v52 637; 646; 651;664
+#[1] v51 42892; v52 42892; 43373; 43492; 43422;43341
 
 #--- 1.2 Remove Animal related effect sizes ----
 removed.subindicators<-c("Animal Survival" ,
@@ -87,7 +90,7 @@ removed.subindicators<-c("Animal Survival" ,
 fomd10.cfra <- fomd10.cfra %>%
   filter(!tolower(out_subindicator) %in% tolower(removed.subindicators))
 
-sort(unique(fomd10.cfra$out_subindicator)) #62 ; 65
+sort(unique(fomd10.cfra$out_subindicator)) #62 ; 65;67
 #sort(unique(fomd10.cfra$out_subindicator[is.na(fomd10.cfra$out_pillar)])) 
 sort(unique(fomd10.cfra$out_pillar)) #3 
 #[1] "Mitigation"   "Productivity" "Resilience"
@@ -100,15 +103,15 @@ fomd10.cfra <- fomd10.cfra %>%
   filter(!is.na(C_crop_tree_density))
 
 nrow(fomd10.cfra); length(unique(fomd10.cfra$study_id)) 
-#[1] v51 32026; v52 32026; 32483; 32602; 32532
-#[1] v51 467; v52 467; 476; 481
+#[1] v51 32026; v52 32026; 32483; 32602; 32532;32451
+#[1] v51 467; v52 467; 476; 481;494
 
 #--- 1.3 Remove effect sizes that do not report mean for control and treatment ----
 fomd10.cfra <- fomd10.cfra %>% filter(!is.na(C_out_mean), !is.na(T_out_mean))
 
 nrow(fomd10.cfra); length(unique(fomd10.cfra$study_id))
-#[1] v51 32008; v52 32008; 32441; 32528; 32458
-#[1] v51 466; v52 466; 474; 479
+#[1] v51 32008; v52 32008; 32441; 32528; 32458;32386
+#[1] v51 466; v52 466; 474; 479; 493
 
 #--- 1.4 Remove effect sizes without usable site coordinates ----
 # Pooled multi-site effect sizes store coordinates as "lat1..lat2..": keep if at least one pair is valid
@@ -131,8 +134,8 @@ View(no.coords)
 fomd10.cfra <- fomd10.cfra[has_coords, ]
 rm(has_coords)
 nrow(fomd10.cfra); length(unique(fomd10.cfra$study_id))
-#[1] v51 31966; v52 31966; 32399; 32441; 32528; 32458
-#[1] v51 466; v52 466; 474;479
+#[1] v51 31966; v52 31966; 32399; 32441; 32528; 32458; 32386
+#[1] v51 466; v52 466; 474;479;493
 
 #--- 1.5 Contrast screening: C and T must differ, and every practice reported in both ----
 # All paired C_/T_ practice descriptors (every *_subpractice), plus crop, variety, density and weeding method
@@ -182,8 +185,8 @@ fomd10.cfra <- fomd10.cfra %>%
   filter(is.na(postharvest_practice))
 
 nrow(fomd10.cfra); length(unique(fomd10.cfra$study_id))
-#[1] v51 17303; v52 25518; v52.2 25101; 25513; 25545; 25610; 25025
-#[1] v51 334; v52 418; v52.2 408; 415; 419;410
+#[1] v51 17303; v52 25518; v52.2 25101; 25513; 25545; 25610; 25025;27667
+#[1] v51 334; v52 418; v52.2 408; 415; 419;410;451
 
 #--- 1.6 Outcomes: outcome group and direction of each paired comparison (criterion iv) ----
 fomd10.cfra <- add_outcome_direction(fomd10.cfra)

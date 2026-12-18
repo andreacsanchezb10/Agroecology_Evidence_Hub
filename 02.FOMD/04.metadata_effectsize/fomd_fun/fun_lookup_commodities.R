@@ -14,12 +14,14 @@ fomd01.crops.trees<-rbind(
      distinct(Product.Simple,SPAM.Food.Group,FAO.Food.SubGroup,FAO.Food.Group)%>%
     rename("crop_tree_diversity"="Product.Simple")%>%
     filter(!is.na(FAO.Food.Group))%>%
+     filter(FAO.Food.Group != "NA")%>%
     filter(!is.na(crop_tree_diversity))
   ),
   (fomd01.vars.crops%>%
   distinct(V.Product,SPAM.Food.Group,FAO.Food.SubGroup,FAO.Food.Group)%>%
   rename("crop_tree_diversity"="V.Product")%>%
-  filter(!is.na(FAO.Food.Group))),
+  filter(!is.na(FAO.Food.Group))%>%
+    filter(FAO.Food.Group != "NA")),
 (fomd01.trees%>%select(tree.latin.name,Tree.Nfix,Tree.Legume)%>%
    rename("crop_tree_diversity"="tree.latin.name",
           "FAO.Food.SubGroup"= "Tree.Legume",
