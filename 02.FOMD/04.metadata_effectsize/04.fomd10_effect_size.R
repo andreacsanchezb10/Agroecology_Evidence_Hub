@@ -357,3 +357,4 @@ ontologies_01outcomes<-read_xlsx(file.path(path.metadata.structure,"01_FOMD_onto
          -"subindicator.code.ERA")
 names(ontologies_01outcomes)
 write_csv(ontologies_01outcomes, paste0(path.metadata.effectsize, "/fomd10_subset_modelling_teams/ontologies_01outcomes.csv"))
+

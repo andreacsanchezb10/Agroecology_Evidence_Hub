@@ -2134,7 +2134,7 @@ sort(unique(md.era.short.clean$T_fert_inorganic_type_amount_unit))
 ## Code to check mismatches for any amount/unit pair: This is ready, nothing to check
 #mismatch_report <- do.call(rbind, lapply(inorganicNPK_fert_pairs, function(p)
  # check_length_mismatch_amount_unit(md.era.short.clean, p[1], p[2])))
-View(mismatch_report)
+#View(mismatch_report)
 
 sort(unique(md.era.short.clean$C_fert_inorganicN_amount_unit)) 
 sort(unique(md.era.short.clean$C_fert_inorganicP_amount_unit))  
@@ -2318,10 +2318,6 @@ md.era.short.clean <- md.era.short.clean %>%
       TRUE~T_fert_inorganic_type_amount_unit),
     
     T_fert_organic_source=case_when(study_id=="JO0115"~"",TRUE~T_fert_organic_source))
-
-
-
-
 
 # Quick checks ----
 md.era.short.clean %>%
@@ -4395,11 +4391,14 @@ JO0114<-read_xlsx(file.path(path.era, "JO0114.xlsx"), sheet = "Sheet1", col_type
   mutate(effect_size_id = paste0(effect_size_id, "_", row_number()))%>%
   ungroup()
 
+HK0240<-read_xlsx(file.path(path.era, "HK0240.xlsx"), sheet = "Sheet1", col_types = "text")%>%
+  mutate(effect_size_id = paste0(sub("^MD_Rosen_24_Effec_Sc_", "", effect_size_id), "_HK0240"))
+
 # turn effect_size_id into text in the working data (writes 100000 in full, not 1e+05)
 md.era.short.clean <- md.era.short.clean %>%
   mutate(effect_size_id = format(effect_size_id, scientific = FALSE, trim = TRUE))
 
-fix<-bind_rows(an0105, JO0114)
+fix<-bind_rows(an0105, JO0114,HK0240)
 # give the fixed rows the same column types as the working data (but keep effect_size_id as text)
 for (cc in setdiff(intersect(names(fix), names(md.era.short.clean)), "effect_size_id")) {
   if (is.numeric(md.era.short.clean[[cc]])) fix[[cc]] <- as.numeric(fix[[cc]])
@@ -4407,7 +4406,7 @@ for (cc in setdiff(intersect(names(fix), names(md.era.short.clean)), "effect_siz
 }
 
 md.era.short.clean<-md.era.short.clean%>%
-  filter(!study_id %in% c("AN0105","JO0114"))%>%
+  filter(!study_id %in% c("AN0105","JO0114","HK0240"))%>%
   bind_rows(fix)
 
 #-----------------------------------------------

@@ -50,12 +50,17 @@ practice_rename <- tribble(
   "Tree pruning retain",         "Residue retention",
   "Crop residues grazed",        "No residues or mulch",
   "Crop residues removed",       "No residues or mulch",
+  "Crop residues burnt",       "No residues or mulch",
   "No mulch",                    "No residues or mulch",
   "Organic mulch",               "Organic mulch",
   
   "Alleycropping",               "Agroforestry",
   "Agroforestry + Improved fallow","Agroforestry",
   "Agroforestry + Crop rotation","Agroforestry",
+  "Multistrata Agroforestry + Intercropping (N fixing mixed)",  "Agroforestry",
+  "Multistrata Agroforestry + Intercropping (N fixing)",  "Agroforestry",
+  "Parklands + Agroforestry (low diversity) + Agroforestry (high shaded)", "Agroforestry",
+  
   
   "Boundary Planting",           "Agroforestry",
   
@@ -65,6 +70,7 @@ practice_rename <- tribble(
   
   "Woody Fallow (N fixing)","Improved fallow",
   "Crop Rotation (N fixing mixed)", "Crop rotation",
+  "Crop Rotation (Non N fixing)", "Crop rotation",
   
   
   "Biochar","Biochar amendment",
@@ -72,6 +78,9 @@ practice_rename <- tribble(
   "No Fertilizers Applied", "No fertilizer applied",
   "Organic Fertilizer","Organic fertilizer",
   "Organic Fertilizer + Inorganic Fertilizer","Mixed fertilizer",
+  
+  "Monoculture + Unshaded", "Monoculture",
+  
   
   "Conventional Tillage", "Conventional tillage",
   "Reduced Tillage", "Reduced tillage",
@@ -106,18 +115,27 @@ swap_pairs <- tribble(
   "Residue incorporation", "No residues or mulch",
    "Crop rotation",         "Monoculture",
   
+  
   "Inorganic Fertilizer",   "No fertilizer applied", 
   "Mixed fertilizer",       "Organic fertilizer",
+    "Organic fertilizer","No fertilizer applied",
+  
+  
   "Inoculation",            "No Chemical Applied",
   
   "Reduced tillage",        "Conventional tillage",
   "Zero tillage",           "Conventional tillage",
   
+  "Liming",           "No liming",
+  
   "Local variety",          "Improved variety" ,            # local variety (AE practice) always in the treatment
 
   "Microcatchments",        "No water harvesting",
   
-  "Mechanical weeding",      "No Chemical Applied"
+  "Full irrigation",        'Deficit Irrigation',
+  
+  "Mechanical weeding",      "No Chemical Applied",
+  "Mechanical weeding",      "Synthetic pesticide"
   )
 
 #----------------------------------------------------------
@@ -158,6 +176,10 @@ exclude_pairs <- tribble(
   ~C_practice,                    ~T_practice,
   "No residues or mulch",         "Plastic mulch",  # not an AE/RA practice
   "No residues or mulch",         "Organic mulch (unspecified) + Plastic mulch",  # not an AE/RA practice
+  "Residue incorporation",        "Organic mulch", 
+  "Residue incorporation",        "Residue retention",            
+  
+  
   
   "No fertilizer applied",        "Inorganic Fertilizer",   # not an AE/RA practice
   "Inorganic Fertilizer",         "No fertilizer applied",
@@ -166,7 +188,8 @@ exclude_pairs <- tribble(
   "Organic fertilizer",           "Mixed fertilizer",
   #"Inorganic Fertilizer",         "Organic fertilizer",    
   
-  "No Chemical Applied"  ,         "Synthetic pesticide"
+  "No Chemical Applied"  ,         "Synthetic pesticide",
+  
  
 )
 

@@ -29,10 +29,10 @@ country_code <- "zbm"
 # One row per archetype: code, name, gpkg file, and rule defining its high-priority areas
 archetypes <- tribble(
   ~code, ~archetype,                ~file,                                ~rule,
-  "1A",  "1A - Input programme diversification",   "Archetype_1A_ADM2_Choropleth.gpkg",  "Criteria_Met_Count >= 3",
-  "1B",  "1B - Northern cassava belt", "Archetype_1B_ADM2_Choropleth_GADM41.gpkg",  "ASAL_County == 'Yes' & Criteria_Met_Count >= 4",
-  "1C",  "1C - Agro-pastoral valleys",   "Archetype_1C_ADM2_Choropleth.gpkg",  "Criteria_Met_Count >= 3",
-  "1D",  "1D - Arid micro-gardens", "Archetype_1D_ADM2_Choropleth_SchoolCount.gpkg",  "ASAL_County == 'Yes' & Criteria_Met_Count >= 4"
+  "1A",  "1A - Input programme diversification",   "Archetype_1A_ADM2_Choropleth.gpkg",  "Combined_Priority_Index > 60",
+  "1B",  "1B - Northern cassava belt", "Archetype_1B_ADM2_Choropleth_GADM41.gpkg",  "Combined_Priority_Index > 60",
+  "1C",  "1C - Agro-pastoral valleys",   "Archetype_1C_ADM2_Choropleth.gpkg",  "Combined_Priority_Index > 60",
+  "1D",  "1D - School-linked fruit and vegetables", "Archetype_1D_ADM2_Choropleth_SchoolCount.gpkg",  "grepl('^(Critical|High) Priority', Priority_Class)"
 )
 
 # Thresholds (same for all countries)
@@ -48,6 +48,32 @@ neighbour_countries <- c("Malawi", "Tanzania", "Angola")   # bordering project c
 min_share_aez       <- 10                                     # main zones: >= 10% of the high-priority areas
 aez_files <- c(Zambia = "GAEZ_AEZ57_ZMB.tif", Angola = "GAEZ_AEZ57_AGO.tif",
                Tanzania = "GAEZ_AEZ57_TZA.tif", Malawi = "GAEZ_AEZ57_MWI.tif")   # country first
+
+# Archetype layers, with the columns the functions expect:
+#   NAME_1          district name (the functions and tables use NAME_1)
+#   priority_class  0 = not flagged, then classes of increasing priority (map a, Table S1)
+#   priority_label  legend text of each class
+#   priority_score  value used to pick the district labels (index, or % of district in Critical Priority)
+#   garden_flag     1D only: 1 = Community Garden Focus district (drawn as an outline)
+read_arc <- function(file) {
+  x <- st_read(file.path(path.archetypes, country_code, file), quiet = TRUE) %>%
+    mutate(NAME_1 = District)
+  if ("Combined_Priority_Index" %in% names(x)) {
+    brk <- c(0, 20, 40, 60, 80, 100)
+    x %>% mutate(priority_score = Combined_Priority_Index,
+                 priority_class = if_else(Combined_Priority_Index <= 0, 0L,
+                                          as.integer(cut(Combined_Priority_Index, brk, include.lowest = TRUE))),
+                 priority_label = if_else(priority_class == 0L, "0 (not flagged)",
+                                          paste0(brk[pmax(priority_class, 1)], "–", brk[pmax(priority_class, 1) + 1])))
+  } else {
+    lev <- c("No Core Priority", "Low Priority (<20%)", "Moderate Priority (20–50%)",
+             "High Priority (50–80%)", "Critical Priority (≥80%)")
+    x %>% mutate(priority_score = Pct_District_Raw_Critical,
+                 priority_class = match(base_class, lev) - 1L,
+                 priority_label = base_class,
+                 garden_flag    = as.integer(community_garden_focus))
+  }
+}
 
 #==========================================================
 # Read functions
@@ -67,8 +93,8 @@ data.pool <- read_csv(file.path(path.meta.analysis, "01.cfra_data/fomd10_cfra.cs
 data <- data.pool %>% filter(str_detect(country, country_name))
 
 nrow(data); length(unique(data$study_id))
-#[1] 6830;7222; 7291; 6972; 6928
-#[1] 96;101; 104
+#[1] 2086
+#[1] 33
 
 #--- Agro-ecological zones (GAEZ v4) ----
 aez.found <- aez_files[file.exists(file.path(path.meta.analysis, "GAEZ", aez_files))]
@@ -80,16 +106,36 @@ gaez.lookup <- read.csv(file.path(path.meta.analysis, "GAEZ/GAEZ_57_lookup.csv")
 #==========================================================
 #--- 1. Evidence for each archetype (Methods 2.2.1) ----
 #==========================================================
+# Area covered by each site: circle around the site point, radius = site buffer (metres).
+# Pooled multi-site comparisons store "lat1..lat2.." and "buf1..buf2..": one circle per site
+# (a single buffer value is used for all sites). Missing buffer -> 1 m (the point itself).
+make_buffers <- function(df) {
+  df %>%
+    distinct(effect_size_id, C_site_latitude, C_site_longitude, C_site_buffer) %>%
+    mutate(lat = str_split(C_site_latitude, fixed("..")),
+           lon = str_split(C_site_longitude, fixed("..")),
+           buf = str_split(as.character(C_site_buffer), fixed(".."))) %>%
+    filter(lengths(lat) == lengths(lon)) %>%
+    mutate(buf = if_else(lengths(buf) == lengths(lat), buf, map2(buf, lengths(lat), ~ rep(.x[1], .y)))) %>%
+    unnest(c(lat, lon, buf)) %>%
+    mutate(across(c(lat, lon, buf), ~ suppressWarnings(as.numeric(.x))),
+           buf = if_else(is.na(buf) | buf < 1, 1, buf)) %>%
+    filter(!is.na(lat), !is.na(lon)) %>%
+    st_as_sf(coords = c("lon", "lat"), crs = 4326) %>%
+    st_buffer(dist = .$buf) %>%          # metres (s2 on geographic coordinates)
+    select(effect_size_id, buffer_m = buf)
+}
 # 1. comparisons located in the high-priority areas
 # 2. sufficient: >= 100 comparisons and >= 1 study in each main agro-ecological zone
 # 3. otherwise extended with comparisons from the same zones (country, then neighbouring countries)
-points      <- make_points(data)
-points.pool <- make_points(data.pool)
-sites.pool  <- site_aez(points.pool, aez.rasters)
-pool.long   <- reclassify_practices(mutate(data.pool, archetype = NA_character_))   # practices of all candidates
+points       <- make_buffers(data)        # circles: used to select comparisons in high-priority areas
+buffers.pool <- make_buffers(data.pool)   # circles: used for the district tables (Table S1)
+points.pool  <- make_points(data.pool)    # points: zone of each site, and the maps
+sites.pool   <- site_aez(points.pool, aez.rasters)
+pool.long    <- reclassify_practices(mutate(data.pool, archetype = NA_character_))   # practices of all candidates
 
 selection <- pmap(archetypes, function(code, archetype, file, rule) {
-  arc  <- st_read(file.path(path.archetypes, country_code, file), quiet = TRUE)
+  arc  <- read_arc(file)
   main <- main_aez(arc, rule, aez.rasters[[1]], gaez.lookup, min_share = min_share_aez)
   ids  <- select_priority(points, arc, rule)$effect_size_id
   select_evidence(ids, pool.long, sites.pool, main, country_name, neighbour_countries,
@@ -104,19 +150,35 @@ for (a in names(selection)) {
   cat("evidence gaps:", if (length(selection[[a]]$gaps)) selection[[a]]$gaps else "none", "\n")
 }
 
-#===== 2A - Soil restoration | sufficient within high-priority areas: TRUE 
+#===== 1A - Input programme diversification | sufficient within high-priority areas: FALSE 
 #aez zone                                                       share studies_priority studies_final comparisons_final
-#1  2  Tropics, lowland; semi-arid, with soil/terrain limitations 19.5   9                9           357 
-#2 50  Land with severe soil/terrain limitations                  17.2  22               28           629
-#3  1  Tropics, lowland; semi-arid, no soil/terrain limitations   10.4   1                1           4
-#evidence gaps: none
+#1  2  Tropics, lowland; semi-arid, with soil/terrain limitations 32.8  9                9             421              
+#2 50  Land with severe soil/terrain limitations                  28.0  2                3              25              
+#3  1  Tropics, lowland; semi-arid, no soil/terrain limitations   18.4  2                2              23              
+#4  4  Tropics, lowland; sub-humid, with soil/terrain limitations 13.8  0                11             338               
+#evidence gaps: none 
 
-#===== 2B - Arid micro-gardens | sufficient within high-priority areas: FALSE 
+#===== 1B - Northern cassava belt | sufficient within high-priority areas: FALSE 
 #aez zone                                                       share studies_priority studies_final comparisons_final
-#1  2  Tropics, lowland; semi-arid, with soil/terrain limitations 37.2  6                9            138 
-#2 53  Desert/Arid climate                                        31.5  0                2            18
-#3  1  Tropics, lowland; semi-arid, no soil/terrain limitations   11.0  0                1            4
-#evidence gaps: none
+#1 50  Land with severe soil/terrain limitations                  38.4  0                6              47              
+#2  4  Tropics, lowland; sub-humid, with soil/terrain limitations 23.2  0                11             338              
+#3  2  Tropics, lowland; semi-arid, with soil/terrain limitations 19.8  8                10             579              
+#evidence gaps: none 
+
+#===== 1C - Agro-pastoral valleys | sufficient within high-priority areas: TRUE 
+#aez zone                                                       share studies_priority studies_final comparisons_final
+#1  2  Tropics, lowland; semi-arid, with soil/terrain limitations 36.8  2                2              36              
+#2  1  Tropics, lowland; semi-arid, no soil/terrain limitations   30.1  5                5             241              
+#3 50  Land with severe soil/terrain limitations                  23.7  2                2              10              
+#evidence gaps: none 
+
+#===== 1D - School-linked fruit and vegetables deficit pivot | sufficient within high-priority areas: FALSE 
+#aez zone                                                       share studies_priority studies_final comparisons_final
+#1 50  Land with severe soil/terrain limitations                  28.0  0                5              41              
+#2  2  Tropics, lowland; semi-arid, with soil/terrain limitations 25.9  7                9             424              
+#3  1  Tropics, lowland; semi-arid, no soil/terrain limitations   20.9  2                2              23              
+#4 52  Dominantly hydromorphic soils                              10.1  0                0               0              
+#evidence gaps: Dominantly hydromorphic soils 
 
 # Comparisons used per archetype, with their origin (column `selection`)
 arc.ids  <- imap_dfr(selection, ~ mutate(.x$ids, archetype = .y))
@@ -144,7 +206,7 @@ View(practices.check)
 practices <- arc.long %>%
   group_by(#archetype,
     #study_id,
-    food_group, 
+    #food_group, 
     practice_group, T_practice, C_practice) %>%
   summarise(studies = n_distinct(study_id),
             paired_comparisons = n_distinct(effect_size_id), .groups = "drop") %>%
@@ -196,11 +258,14 @@ source(file.path(path.meta.analysis,"cfra_fun/fun_plot_archetype.R"))
 
 #--- 4.1 Figure 1: high-priority areas (a) and main agro-ecological zones with study sites (b) ----
 map_settings <- list(
-  "2A" = list(n_criteria = 4, scope_col = NULL,          legend_title = "Number of criteria met (out of 4)"),
-  "2B" = list(n_criteria = 5, scope_col = "ASAL_County",
-              scope_label = "Non-ASAL county (out of scope for this scenario)",
-              legend_title = "Number of criteria met (out of 5,\nASAL counties only)"))
-map_fig_numbers <- c("2A" = 1, "2B" = 1)   # figure number of each archetype in the report
+  "1A" = list(legend_title = "Combined Priority Index"),
+  "1B" = list(legend_title = "Combined Priority Index"),
+  "1C" = list(legend_title = "Combined Priority Index"),
+  "1D" = list(legend_title = "Priority class (share of the district\nin Core Priority)",
+              outline_col = "garden_flag",
+              outline_label = "Community Garden Focus (high land need,\nlow school coverage)"))
+
+map_fig_numbers <- c("1A" = 1, "1B" = 1, "1C" = 1, "1D" = 1)   # figure number of each archetype in the report
 n_label_top <- 3      # besides the Core Priority counties, label the counties with most comparisons
 n_label_all <- 8      # label every high-priority county when there are this many or fewer
 
@@ -223,15 +288,16 @@ legend_below <- theme(legend.position = "bottom", legend.direction = "vertical",
 for (i in seq_len(nrow(archetypes))) {
   code <- archetypes$code[i]
   set  <- map_settings[[code]]
-  arc  <- st_read(file.path(path.archetypes, country_code, archetypes$file[i]), quiet = TRUE)
+  arc  <- read_arc(archetypes$file[i])
   pr   <- arc[with(arc, eval(str2lang(archetypes$rule[i]))) %in% TRUE, ]
   
   # county labels: Core Priority counties and the counties with most comparisons
   by_county <- county_table(arc, archetypes$rule[i], selection[[archetypes$archetype[i]]],
-                            pool.long, points.pool) %>% filter(NAME_1 != "Total")
+                            pool.long, buffers.pool, class_col = "priority_class") %>% filter(NAME_1 != "Total")
   labelled  <- if (nrow(pr) <= n_label_all) pr$NAME_1 else
-    union(pr$NAME_1[pr$Criteria_Met_Count == set$n_criteria],
-          head(by_county$NAME_1[order(-by_county$Comparisons)], n_label_top))
+    union(head(pr$NAME_1[order(-pr$priority_score)], n_label_top),
+          head(by_county$NAME_1[by_county$Comparisons > 0][order(-by_county$Comparisons[by_county$Comparisons > 0])], n_label_top))
+  
   lab_pts   <- suppressWarnings(st_point_on_surface(st_transform(pr[pr$NAME_1 %in% labelled, ], 3857)))
   lab_xy    <- st_coordinates(st_transform(lab_pts, 4326))
   lab_df    <- data.frame(NAME_1 = lab_pts$NAME_1, X = lab_xy[, 1], Y = lab_xy[, 2])
@@ -242,14 +308,15 @@ for (i in seq_len(nrow(archetypes))) {
                                     box.padding = 0.25, seed = 1, inherit.aes = FALSE)
   
   # a) high-priority areas (normal colours, black outline, county labels)
-  map_a <- plot_archetype(arc, n_criteria = set$n_criteria, scope_col = set$scope_col,
-                          scope_label = if (is.null(set$scope_label)) "Out of scope" else set$scope_label,
+  map_a <- plot_archetype(arc, class_col = "priority_class", label_col = "priority_label",
+                          outline_col = set$outline_col,
+                          outline_label = if (is.null(set$outline_label)) "Flagged" else set$outline_label,
                           legend_title = set$legend_title) +
     geom_sf(data = st_union(pr), aes(linetype = "priority"), fill = NA, colour = "grey10", linewidth = 0.6) +
     scale_linetype_manual(values = c(priority = "solid"), labels = "High-priority areas", name = NULL) +
     county_labels +
     guides(fill = guide_legend(order = 1), linetype = guide_legend(order = 2)) +
-    labs(title = "a) Criteria met by county", x = NULL, y = NULL) +
+    labs(title = "a) Priority by district", x = NULL, y = NULL) +
     theme(plot.title = element_text(face = "bold", size = 9),
           legend.title = element_text(size = 7, face = "bold"), legend.text = element_text(size = 6.5),
           legend.key.size = unit(0.35, "cm"))
@@ -283,14 +350,22 @@ for (i in seq_len(nrow(archetypes))) {
 }
 
 #--- 4.2. Table S1: studies and comparisons per high-priority county, one per archetype ----
-county_table_numbers <- c("2A" = 1, "2B" = 1)   # supplementary table number of each archetype
+county_table_numbers <- c("1A" = 1, "1B" = 1, "1C" = 1, "1D" = 1)   # supplementary table number of each archetype
 
 for (i in seq_len(nrow(archetypes))) {
   code <- archetypes$code[i]
-  arc  <- st_read(file.path(path.archetypes, country_code, archetypes$file[i]), quiet = TRUE)
+  arc  <- read_arc(archetypes$file[i])
+  priority <- st_drop_geometry(arc) %>%
+    transmute(NAME_1, Priority = if ("Combined_Priority_Index" %in% names(arc))
+      as.character(round(Combined_Priority_Index, 1)) else priority_label)
+  table.county <- county_table(arc, archetypes$rule[i], selection[[archetypes$archetype[i]]],
+                               pool.long, buffers.pool, class_col = "priority_class") %>%
+    left_join(priority, by = "NAME_1") %>%
+    select(District = NAME_1, Priority, Studies, Comparisons)
+  
   
   table.county <- county_table(arc, archetypes$rule[i], selection[[archetypes$archetype[i]]],
-                               pool.long, points.pool) %>%
+                               pool.long, buffers.pool, class_col = "priority_class") %>%
     rename(County = NAME_1, `Criteria met` = Criteria_Met_Count)
   View(table.county)
   
@@ -299,11 +374,11 @@ for (i in seq_len(nrow(archetypes))) {
 }
 
 #--- 4.3. Table S2: agro-ecological zones and evidence per zone, one per archetype ----
-aez_table_numbers <- c("2A" = 2, "2B" = 2)   # supplementary table number of each archetype
+aez_table_numbers <- c("1A" = 2, "1B" = 2, "1C" = 2, "1D" = 2)   # supplementary table number of each archetype
 
 for (i in seq_len(nrow(archetypes))) {
   code <- archetypes$code[i]
-  arc  <- st_read(file.path(path.archetypes, country_code, archetypes$file[i]), quiet = TRUE)
+  arc  <- read_arc(archetypes$file[i])
   
   table.aez <- aez_table(arc, archetypes$rule[i], aez.rasters[[1]], gaez.lookup,
                          selection[[archetypes$archetype[i]]], pool.long, points.pool, aez.rasters,
@@ -314,7 +389,7 @@ for (i in seq_len(nrow(archetypes))) {
                                                      aez_table_numbers[[code]], "_aez.csv")))
 }
 #--- 4.5. Figure S1. Year of publication of the studies included in the analysis (supplementary) ----
-figS1_years_numbers <- c("2A" = 1, "2B" = 1)   # supplementary figure number of each archetype
+figS1_years_numbers <- c("1A" = 1, "1B" = 1, "1C" = 1, "1D" = 1)   # supplementary figure number of each archetype
 
 for (i in seq_len(nrow(archetypes))) {
   code <- archetypes$code[i]
@@ -329,7 +404,7 @@ for (i in seq_len(nrow(archetypes))) {
 
 
 #--- 4.4. Figure S2 Evidence distribution by food group, practice and outcome, one figure per archetype ----
-figS2_distribution_numbers<- c("2A" = 2, "2B" = 2)   # figure number of each archetype in the report
+figS2_distribution_numbers <- c("1A" = 2, "1B" = 2, "1C" = 2, "1D" = 2)   # figure number of each archetype in the report
 
 for (i in seq_len(nrow(archetypes))) {
   code <- archetypes$code[i]
@@ -355,7 +430,7 @@ parts <- list(all = c("Cereals", "Pulses and legumes", "Vegetables", "Roots and 
 row_in <- 0.26                                   # inches per practice row
 
 # figure number of each archetype in the report (only for these heat maps)
-fig_numbers <- c("2A" = 2, "2B" = 2)
+fig_numbers <- c("1A" = 2, "1B" = 2, "1C" = 2, "1D" = 2)
 
 for (i in seq_len(nrow(archetypes))) {
   arc_name <- archetypes$archetype[i]
@@ -386,7 +461,7 @@ for (i in seq_len(nrow(archetypes))) {
     fig <- wrap_plots(hdr, p, legend.row, ncol = 1, heights = c(0.6, attr(p, "n_rows"), 2.6))
     fig_h <- row_in * (attr(p, "n_rows") + 3.2) + 0.4
     
-    # file name: <country>_<archetype>_fig<number><part>.png, e.g. ken_2A_Fig2.png
+    # file name: <country>_<archetype>_fig<number><part>.png, e.g. zbm_2A_Fig2.png
     fig_name <- paste0(country_code, "_", arc_code, "_Fig", fig_numbers[[arc_code]],
                        if (length(parts) > 1) part else "", ".png")
     
@@ -396,14 +471,14 @@ for (i in seq_len(nrow(archetypes))) {
   }
 }
 path.output
-file.exists(file.path(path.output, "ken_2A_Fig2.png"))
+file.exists(file.path(path.output, "zbm_2A_Fig2.png"))
 
 #--- 5.2. Figure S3: Limited evidence on the effects of AE/RA practices on eight dimensions of farm performance  ----
 
 # figure number of each archetype in the report (only for these heat maps)
 row_in <- 0.26                                   # inches per practice row
 
-fig_numbers <- c("2A" = 3, "2B" = 3)
+fig_numbers <- c("1A" = 3, "1B" = 3, "1C" = 3, "1D" = 3)
 
 for (i in seq_len(nrow(archetypes))) {
   arc_name <- archetypes$archetype[i]

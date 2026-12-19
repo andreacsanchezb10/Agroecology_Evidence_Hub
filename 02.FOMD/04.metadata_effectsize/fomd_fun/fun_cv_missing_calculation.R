@@ -8,9 +8,9 @@ library(mice)
 # studies that DO have an SD, and use that average to fill the gap.
 #
 # Equations used (Nakagawa et al. 2023, Table 1):
-#   lnRR = log(m1/m2) + 0.5 * (cv2^2/n2 - cv1^2/n1)
-#   var  = cv1^2/n1 + cv2^2/n2 + cv1^4/(2*n1^2) + cv2^4/(2*n2^2)
-# where 1 = treatment, 2 = control, n1/n2 = replicate counts per group.
+#   lnRR = log(m1/m2) + 0.5 * (cv2^2/C_n - cv1^2/T_n)
+#   var  = cv1^2/T_n + cv2^2/C_n + cv1^4/(2*T_n^2) + cv2^4/(2*C_n^2)
+# where 1 = treatment, 2 = control, T_n/C_n = replicate counts per group.
 # ------------------------------------------------------------------------
 
 
@@ -95,7 +95,7 @@ n_cv_calculation <- function(dt, rules, outcome_col = "out_subindicator") {
     if (nrow(dt_sub) == 0) return(dt_sub)
     
     # ================================================================
-    # Impute missing sample sizes (n) BEFORE n1/n2 are set below.
+    # Impute missing sample sizes (n) BEFORE T_n/C_n are set below.
     # Uses the union of both sides' grouping vars as predictors, so it
     # stays consistent with whichever grouping applies to either side.
     # ================================================================
@@ -114,14 +114,46 @@ n_cv_calculation <- function(dt, rules, outcome_col = "out_subindicator") {
       )
     
     # ================================================================
+    # Recover SD for rows that reported a variance metric needing n
+    # (SE, SEM, SED, 95% CI, IQR) but had no reported n, so
+    # calculate_mean_sd() left their SD as NA. Uses the imputed n.
+    # Must run BEFORE Step 1 so these rows use their own CV.
+    # Helper functions come from fun_mean_sd_calculation.R.
+    # ================================================================
+    recover_sd <- function(sd, metric, var_value, l, u, n) {
+      case_when(
+        !is.na(sd)                    ~ sd,
+        metric %in% metrics.se_sd     ~ se_sd(var_value, n),
+        metric %in% metrics.sed_sd    ~ sed_sd(var_value, n),
+        metric %in% metrics.ci95_sd   ~ ci95_sd(l, u, n),
+        metric %in% metrics.iqr_sd    ~ iqr_sd(l, u, n),
+        TRUE                          ~ NA_real_
+      )
+    }
+    
+    dt_sub <- dt_sub %>%
+      mutate(
+        T_out_sd_from_imputed_n = is.na(T_out_sd),
+        C_out_sd_from_imputed_n = is.na(C_out_sd),
+        T_out_sd = recover_sd(T_out_sd, T_out_var_metric, T_out_var_value,
+                              T_out_var_value_l, T_out_var_value_u, T_out_sample_size_imputed),
+        C_out_sd = recover_sd(C_out_sd, C_out_var_metric, C_out_var_value,
+                              C_out_var_value_l, C_out_var_value_u, C_out_sample_size_imputed),
+        # TRUE only where an SD was actually recovered
+        T_out_sd_from_imputed_n = T_out_sd_from_imputed_n & !is.na(T_out_sd),
+        C_out_sd_from_imputed_n = C_out_sd_from_imputed_n & !is.na(C_out_sd)
+      )
+    
+    
+    # ================================================================
     # Step 1: calculate CV for every row where we have a real SD
     # ================================================================
     dt_sub <- dt_sub %>%
       mutate(
-        n1 = coalesce(T_out_sample_size, T_out_sample_size_imputed),
-        n2 = coalesce(C_out_sample_size, C_out_sample_size_imputed),
-        T_out_cv_reported = T_out_sd / T_out_mean,
-        C_out_cv_reported = C_out_sd / C_out_mean,
+        T_n = coalesce(T_out_sample_size, T_out_sample_size_imputed),
+        C_n = coalesce(C_out_sample_size, C_out_sample_size_imputed),
+        T_out_cv_reported = if_else(is.finite(T_out_sd / T_out_mean), T_out_sd / T_out_mean, NA_real_),
+        C_out_cv_reported = if_else(is.finite(C_out_sd / C_out_mean), C_out_sd / C_out_mean, NA_real_),
         sd_was_reported   = !is.na(T_out_cv_reported) & !is.na(C_out_cv_reported)
       )
     
@@ -131,49 +163,71 @@ n_cv_calculation <- function(dt, rules, outcome_col = "out_subindicator") {
     # Treatment and Control grouped separately, since their grouping
     # variables can differ (e.g. own system_type each)
     # ================================================================
+    # ================================================================
+    # Step 2: average CV per group, done in two steps
+    # (Nakagawa et al. 2023, p. 235; their cv_avg() function):
+    #   2a. within each study: one CV, weighted by each row's n
+    #   2b. across studies: weighted by each study's MEAN n
+    # Only rows with a real SD are used. Treatment and Control are
+    # grouped separately, each on its own grouping variables.
+    # ================================================================
     average_cv_t <- dt_sub %>%
-      filter(sd_was_reported) %>%
+      filter(sd_was_reported, !is.na(T_n), T_out_mean > 1e-4, C_out_mean > 1e-4) %>%
+      group_by(across(all_of(c(grouping_vars_t, "study_id")))) %>%
+      summarise(
+        T_cv_study = sum(T_n * T_out_cv_reported) / sum(T_n),
+        T_n_mean   = mean(T_n),
+        .groups = "drop"
+      ) %>%
       group_by(across(all_of(grouping_vars_t))) %>%
       summarise(
-        ## TO CHECK: HOW TO DEAL WITH MISSING N VALUES!
-        # A row missing n1 simply gets excluded from this specific
-        # weighted average — not from the whole group.
-        T_out_cv_group_avg = sum(n1 * T_out_cv_reported, na.rm = TRUE) / sum(n1, na.rm = TRUE),
+        T_out_cv_group_avg = sum(T_n_mean * T_cv_study) / sum(T_n_mean),
+        T_out_cv_n_studies = n(),   # number of studies behind this average
         .groups = "drop"
       )
     
     average_cv_c <- dt_sub %>%
-      filter(sd_was_reported) %>%
+      filter(sd_was_reported, !is.na(C_n), T_out_mean > 1e-4, C_out_mean > 1e-4) %>%
+      group_by(across(all_of(c(grouping_vars_c, "study_id")))) %>%
+      summarise(
+        C_cv_study = sum(C_n * C_out_cv_reported) / sum(C_n),
+        C_n_mean   = mean(C_n),
+        .groups = "drop"
+      ) %>%
       group_by(across(all_of(grouping_vars_c))) %>%
       summarise(
-        C_out_cv_group_avg = sum(n2 * C_out_cv_reported, na.rm = TRUE) / sum(n2, na.rm = TRUE),
+        C_out_cv_group_avg = sum(C_n_mean * C_cv_study) / sum(C_n_mean),
+        C_out_cv_n_studies = n(),
         .groups = "drop"
       )
-    
+    # ================================================================
     # Step 3: attach both averages back onto the full dataset,
     # each joined on its own grouping variables
+    # ================================================================
     dt_sub <- dt_sub %>%
       left_join(average_cv_t, by = grouping_vars_t) %>%
       left_join(average_cv_c, by = grouping_vars_c) %>%
       
+      # ================================================================
       # Step 4: for rows with no SD, use the group average CV instead
+    # ================================================================
       mutate(
         T_out_cv_final = if_else(sd_was_reported, T_out_cv_reported, T_out_cv_group_avg),
         C_out_cv_final = if_else(sd_was_reported, C_out_cv_reported, C_out_cv_group_avg),
         
         # ------------------------------------------------------------------------
         # Now compute the effect size (lnRR) and its variance, 2 different ways.
-        # n1 and n2 are kept separate throughout, as required by the formula.
+        # T_n and C_n are kept separate throughout, as required by the formula.
         # ------------------------------------------------------------------------
         lnRR_cv_group_avg = log(T_out_mean / C_out_mean) +
-          0.5 * (C_out_cv_group_avg^2 / n2 - T_out_cv_group_avg^2 / n1),
-        lnRR_var_cv_group_avg = (T_out_cv_group_avg^2 / n1) + (C_out_cv_group_avg^2 / n2) +
-          (T_out_cv_group_avg^4 / (2 * n1^2)) + (C_out_cv_group_avg^4 / (2 * n2^2)),
+          0.5 * (T_out_cv_group_avg^2 / T_n - C_out_cv_group_avg^2 / C_n),
+        lnRR_var_cv_group_avg = (T_out_cv_group_avg^2 / T_n) + (C_out_cv_group_avg^2 / C_n) +
+          (T_out_cv_group_avg^4 / (2 * T_n^2)) + (C_out_cv_group_avg^4 / (2 * C_n^2)),
         
         lnRR_cv_final = log(T_out_mean / C_out_mean) +
-          0.5 * (C_out_cv_final^2 / n2 - T_out_cv_final^2 / n1),
-        lnRR_var_cv_final = (T_out_cv_final^2 / n1) + (C_out_cv_final^2 / n2) +
-          (T_out_cv_final^4 / (2 * n1^2)) + (C_out_cv_final^4 / (2 * n2^2)),
+          0.5 * (T_out_cv_final^2 / T_n - C_out_cv_final^2 / C_n),
+        lnRR_var_cv_final = (T_out_cv_final^2 / T_n) + (C_out_cv_final^2 / C_n) +
+          (T_out_cv_final^4 / (2 * T_n^2)) + (C_out_cv_final^4 / (2 * C_n^2)),
         
         # audit trail — records each side's grouping separately now
         out_cv_grouping_method = paste0(
@@ -181,7 +235,7 @@ n_cv_calculation <- function(dt, rules, outcome_col = "out_subindicator") {
           " | C: ", paste(grouping_vars_c, collapse = " + ")
         )
       ) %>%
-      select(-n1, -n2, -sd_was_reported)
+      select(-T_n, -C_n, -sd_was_reported)
     
     dt_sub
   })
